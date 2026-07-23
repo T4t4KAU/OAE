@@ -2,6 +2,8 @@ class_name ChallengeMap
 extends Node2D
 
 const ROOM_WIDTH := 1600.0
+const ENCOUNTER_GATE_LAYER := 8
+const PLAYER_GATE_BODY_LAYER := 16
 const NORMAL_ROOM_COUNT := 17
 const BOSS_ROOM_INDEX := NORMAL_ROOM_COUNT
 const ROOM_COUNT := 18
@@ -39,6 +41,7 @@ var active_room_index := 0
 var combat_locked := false
 var encounter_left_collision: CollisionShape2D
 var encounter_right_collision: CollisionShape2D
+var _draw_section_index := 0
 
 var platform_rects: Array[Rect2] = [
 	Rect2(0, 760, 2400, 48),
@@ -54,13 +57,32 @@ func _ready() -> void:
 	for section_index in section_count:
 		var section_offset := Vector2(section_index * SECTION_WIDTH, 0.0)
 		for index in platform_rects.size():
-			_create_platform(Rect2(platform_rects[index].position + section_offset, platform_rects[index].size), index > 0)
+			var platform_rect := Rect2(
+				platform_rects[index].position + section_offset,
+				platform_rects[index].size
+			)
+			if _should_include_platform(platform_rect, index):
+				_create_platform(platform_rect, index > 0)
 	_create_world_boundary("LeftWorldBoundary", -16.0)
 	_create_world_boundary("RightWorldBoundary", WORLD_SIZE.x + 16.0)
 	encounter_left_collision = _create_encounter_boundary("EncounterLeftBoundary")
 	encounter_right_collision = _create_encounter_boundary("EncounterRightBoundary")
 	set_encounter_bounds(0, false)
 	queue_redraw()
+
+func _process(_delta: float) -> void:
+	# The full street is 28,800 px wide. Keep only the camera section and its
+	# neighbours in this CanvasItem's draw list; redraw when the camera crosses a
+	# 2,400 px section so off-screen architecture is not submitted every frame.
+	var camera := get_viewport().get_camera_2d()
+	var next_section := clampi(
+		floori(camera.global_position.x / SECTION_WIDTH) if camera != null else 0,
+		0,
+		ceili(WORLD_SIZE.x / SECTION_WIDTH) - 1
+	)
+	if next_section != _draw_section_index:
+		_draw_section_index = next_section
+		queue_redraw()
 
 func _create_world_boundary(boundary_name: String, x: float) -> void:
 	var wall := StaticBody2D.new()
@@ -79,8 +101,10 @@ func _create_encounter_boundary(boundary_name: String) -> CollisionShape2D:
 	var wall := StaticBody2D.new()
 	wall.name = boundary_name
 	wall.position = Vector2(0.0, WORLD_SIZE.y * 0.5)
-	wall.collision_layer = 1
-	wall.collision_mask = 2
+	# Filter both sides of the contact: the gate sees only the player's extra
+	# body layer, never the common combatant layer used by enemies and allies.
+	wall.collision_layer = ENCOUNTER_GATE_LAYER
+	wall.collision_mask = PLAYER_GATE_BODY_LAYER
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(32.0, WORLD_SIZE.y)
@@ -98,7 +122,10 @@ func set_encounter_bounds(room_index: int, locked: bool) -> void:
 	var right_wall := encounter_right_collision.get_parent() as StaticBody2D
 	left_wall.position.x = room_rect.position.x
 	right_wall.position.x = room_rect.end.x
-	encounter_left_collision.set_deferred("disabled", not locked)
+	# Cleared rooms stay open. Only the forward exit closes during combat so
+	# lagging allies can enter naturally and the player may retreat through
+	# already completed areas.
+	encounter_left_collision.set_deferred("disabled", true)
 	encounter_right_collision.set_deferred("disabled", not locked)
 	queue_redraw()
 
@@ -123,12 +150,14 @@ func _create_platform(rect: Rect2, one_way: bool) -> void:
 
 func _draw() -> void:
 	var section_count := ceili(WORLD_SIZE.x / SECTION_WIDTH)
-	for section_index in section_count:
+	var first_section := maxi(0, _draw_section_index - 1)
+	var last_section := mini(section_count - 1, _draw_section_index + 1)
+	for section_index in range(first_section, last_section + 1):
 		draw_set_transform(Vector2(section_index * SECTION_WIDTH, 0.0))
 		if map_id == "chinese_street":
 			_draw_chinese_street()
 		else:
-			_draw_industrial_zone()
+			_draw_industrial_zone(section_index)
 	draw_set_transform(Vector2.ZERO)
 	_draw_room_boundaries()
 
@@ -145,7 +174,6 @@ func _draw_room_boundaries() -> void:
 	if not combat_locked:
 		return
 	var room_rect := get_room_rect(active_room_index)
-	_draw_combat_gate(room_rect.position.x)
 	_draw_combat_gate(room_rect.end.x)
 
 func _draw_combat_gate(x: float) -> void:
@@ -161,7 +189,7 @@ func _draw_combat_gate(x: float) -> void:
 	for y in range(205, 760, 54):
 		draw_circle(Vector2(x, y), 5.0, gate_color)
 
-func _draw_industrial_zone() -> void:
+func _draw_industrial_zone(section_index: int) -> void:
 	for background_x in [0.0, 1200.0]:
 		draw_texture_rect(
 			INDUSTRIAL_BACKGROUND,
@@ -174,6 +202,12 @@ func _draw_industrial_zone() -> void:
 	_draw_industrial_props()
 	for index in platform_rects.size():
 		var rect := platform_rects[index]
+		var world_rect := Rect2(
+			rect.position + Vector2(section_index * SECTION_WIDTH, 0.0),
+			rect.size
+		)
+		if not _should_include_platform(world_rect, index):
+			continue
 		draw_rect(rect.grow(5.0), Color(0.01, 0.015, 0.035, 0.68), true)
 		var face_texture := PLATFORM_FACE if index < 6 else PLATFORM_PANEL
 		draw_texture_rect(face_texture, rect, true, Color(0.78, 0.86, 1.0, 1.0))
@@ -183,6 +217,14 @@ func _draw_industrial_zone() -> void:
 	var danger_rect := Rect2(0, 850, SECTION_WIDTH, 50)
 	draw_rect(danger_rect, Color(0.17, 0.018, 0.055, 0.96), true)
 	draw_texture_rect(DANGER_STRIPE, Rect2(0, 850, SECTION_WIDTH, 32), true, Color(1.0, 0.45, 0.55, 0.94))
+
+func _should_include_platform(world_rect: Rect2, platform_index: int) -> bool:
+	# Keep the continuous floor, but remove every one-way jump platform whose
+	# footprint enters the industrial final-boss room. The Chinese-street boss
+	# keeps its authored arena layout.
+	if platform_index == 0 or map_id == "chinese_street":
+		return true
+	return not world_rect.intersects(get_room_rect(BOSS_ROOM_INDEX), true)
 
 func _draw_chinese_street() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(SECTION_WIDTH, WORLD_SIZE.y)), Color("171325"), true)

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cwvpj1t8kh2k2"
+path="res://.godot/imported/Charged Railgun Shot.wav-32cab051bd54e8d2a8d4e2bbac7f8126.sample"
+
+[deps]
+
+source_file="res://assets/user_provided/audio/futuristic_weapon_sfx_vol_1/Charged Railgun Shot.wav"
+dest_files=["res://.godot/imported/Charged Railgun Shot.wav-32cab051bd54e8d2a8d4e2bbac7f8126.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

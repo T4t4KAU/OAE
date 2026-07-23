@@ -8,12 +8,52 @@ const PLAYER_CONTROLLER := preload("res://game/combatants/controllers/player_con
 const BOT_CONTROLLER := preload("res://game/combatants/controllers/bot_controller.gd")
 const MINION_CONTROLLER := preload("res://game/challenge/challenge_enemy_controller.gd")
 const SUPPORT_CONTROLLER := preload("res://game/challenge/challenge_support_controller.gd")
+const SINGER_SUPPORT_CONTROLLER := preload("res://game/challenge/singer_support_controller.gd")
 const CRIMSON_WARRIOR_CONTROLLER := preload("res://game/challenge/crimson_warrior_controller.gd")
 const CRIMSON_WALKER_CONTROLLER := preload("res://game/challenge/crimson_walker_controller.gd")
-const BOSS_PROJECTILE := preload("res://assets/craftpix/enemies/antagonist/2/Projectile.png")
+const CRIMSON_WARRIOR_VISUAL_Y := -48.0
+const CRIMSON_WARRIOR_VISUAL_SCALE := 1.8
+const MARAUDER_VISUAL_Y := -67.0
+const MARAUDER_VISUAL_SCALE := 5.0 / 3.0
+const MARAUDER_AIM_OFFSET := Vector2(140.0 / 3.0, -72.0)
+const MARAUDER_HOVER_OFFSET := 140.0
+const MARAUDER_APPROACH_DISTANCE := 320.0
+const MARAUDER_ROOM_MARGIN_X := 420.0
+const MARAUDER_MINIMUM_FLIGHT_Y := 240.0
+const MARAUDER_MAXIMUM_FLIGHT_Y := 650.0
+# Reduce the previously enlarged 140% presentation by 20%: 1.4 × 0.8 = 1.12.
+const DRAGOON_VISUAL_SCALE_MULTIPLIER := 1.12
+const DRAGOON_VISUAL_GROUND_CLEARANCE := 16.0
+const DRAGOON_VISUAL_Y := -45.2
+const DRAGOON_HEALTH_BAR_Y := -76.0
+const DRAGOON_PROJECTILE_DAMAGE := 50.0
+const DRAGOON_MOVEMENT_MULTIPLIER := 1.2
+const DRAGOON_JUMP_MULTIPLIER := 1.4
+const DRAGOON_PROJECTILE := preload("res://assets/craftpix/enemies/antagonist/2/Projectile.png")
+const BATTLE_MECHA_PROJECTILE := preload(
+	"res://assets/library/robots_mechs/battle_mecha/1/Special1.png"
+)
+const SINGER_PROJECTILE := preload(
+	"res://assets/user_provided/vfx/laser_bullets_pack_66/Laser Sprites/07.png"
+)
 const BOSS_FIRE_SOUND := preload("res://assets/audio/guns/boss_big_gun.ogg")
+const INDUSTRIAL_BOSS_FIRE_SOUND := preload(
+	"res://assets/library/audio/prunus_gun_sounds/AK 47 15 rounds auto.ogg"
+)
+const SINGER_FIRE_SOUND := preload(
+	"res://assets/user_provided/audio/futuristic_weapon_sfx_vol_1/Futuristic_plasma (2).wav"
+)
+const MINION_FIRE_SOUND := preload("res://assets/library/audio/prunus_gun_sounds/50 cal.ogg")
+const MINION_LASER_FIRE_SOUND := preload(
+	"res://assets/user_provided/audio/futuristic_weapon_sfx_vol_1/Futuristic_laser_rif_ (1).wav"
+)
+const MINION_LASER_PROJECTILE := preload(
+	"res://assets/user_provided/vfx/laser_bullets_pack_66/Laser Sprites/10.png"
+)
 const REGULAR_BATTLE_MUSIC := preload("res://assets/audio/bgm/challenge_regular.mp3")
 const BOSS_BATTLE_MUSIC := preload("res://assets/audio/bgm/challenge_boss.mp3")
+const REGULAR_BATTLE_MUSIC_VOLUME_DB := -12.0
+const BOSS_BATTLE_MUSIC_VOLUME_DB := -9.0
 
 const PLAYER_SPAWN := Vector2(260, 700)
 const TOTAL_ROUNDS := 18
@@ -21,11 +61,14 @@ const WAVE_COUNTS: Array[int] = [3, 3, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
 const MINION_BOUNTY_BASE := 25
 const MINION_BOUNTY_PER_WAVE := 5
 const BOSS_BOUNTY := 3000
+const CRIMSON_WARRIOR_HEALTH := 5600.0
+const MARAUDER_HEALTH := 8900.0
 const CRIMSON_WALKER_HEALTH := 600.0
 const CRIMSON_WALKER_BOUNTY := 450
 const SUPPORT_RIFLE_COST := 450
 const SUPPORT_SAMURAI_COST := 650
 const SUPPORT_CANNONEER_COST := 1200
+const SUPPORT_SINGER_COST := 900
 const SUPPORT_COST := SUPPORT_RIFLE_COST
 const MAX_SUPPORT_ALLIES := 2
 const MEDKIT_COST := 150
@@ -33,6 +76,11 @@ const MEDKIT_HEAL_AMOUNT := 75.0
 const SECONDARY_WEAPON_IDS: Array[String] = ["magnum", "rezok_g17", "rezok_model500"]
 const ROOM_ENTRY_OFFSET := 240.0
 const ROOM_CHECKPOINT_OFFSET := 270.0
+const INDUSTRIAL_MINION_PROFILES: Array[String] = [
+	"city_4",
+	"seaport_6",
+	"police_patrol_4",
+]
 const ENEMY_SPAWNS: Array[Vector2] = [
 	Vector2(760, 700),
 	Vector2(940, 700),
@@ -112,6 +160,7 @@ func _process(delta: float) -> void:
 	_update_battle_music(delta)
 	_poll_battle_asset_prewarm()
 	_update_death_cleanup(delta)
+	_reconcile_living_enemies()
 	_hud_refresh_remaining = maxf(0.0, _hud_refresh_remaining - delta)
 	_event_remaining = maxf(0.0, _event_remaining - delta)
 	if _event_remaining > 0.0:
@@ -164,7 +213,14 @@ func _update_battle_music(delta: float) -> void:
 			battle_music.stream = _make_looping_music(_active_music_source)
 			battle_music.play()
 	else:
-		battle_music.volume_db = move_toward(battle_music.volume_db, -12.0, 52.0 * delta)
+		var target_volume := BOSS_BATTLE_MUSIC_VOLUME_DB \
+			if _active_music_source == BOSS_BATTLE_MUSIC \
+			else REGULAR_BATTLE_MUSIC_VOLUME_DB
+		battle_music.volume_db = move_toward(
+			battle_music.volume_db,
+			target_volume,
+			52.0 * delta
+		)
 
 func _make_looping_music(source: AudioStream) -> AudioStream:
 	var looping_stream := source.duplicate() as AudioStream
@@ -175,13 +231,11 @@ func _make_looping_music(source: AudioStream) -> AudioStream:
 
 func _queue_battle_asset_prewarm() -> void:
 	var paths: Array[String] = []
-	for unit_id in [4, 5, 6]:
-		var unit_root := "res://assets/library/robots_mechs/chinese_street/%d" % unit_id \
-			if player_profile.selected_challenge_map == "chinese_street" \
-			else "res://assets/craftpix/enemies/city/%d" % unit_id
-		for file_name in ["Idle.png", "Walk.png", "Attack.png", "Hurt.png", "Death.png"]:
-			paths.append("%s/%s" % [unit_root, file_name])
 	if player_profile.selected_challenge_map == "chinese_street":
+		for unit_id in [4, 5, 6]:
+			var unit_root := "res://assets/library/robots_mechs/chinese_street/%d" % unit_id
+			for file_name in ["Idle.png", "Walk.png", "Attack.png", "Hurt.png", "Death.png"]:
+				paths.append("%s/%s" % [unit_root, file_name])
 		for entry in [
 			["res://assets/library/robots_mechs/robot_sprite_pack/3", [
 				"Idle.png", "Walk.png", "Attack1.png", "Attack4.png", "Attack7.png",
@@ -197,12 +251,36 @@ func _queue_battle_asset_prewarm() -> void:
 			["res://assets/library/humans/chinese_street_bosses/2", [
 				"Idle.png", "Walk.png", "Attack2.png", "Hurt.png", "Death.png",
 			]],
+			["res://assets/library/humans/chinese_street_bosses/3", [
+				"Idle.png", "Walk.png", "Attack1_1.png", "Attack1_2.png", "Attack1_3.png",
+				"Attack2_1.png", "Attack2_2.png", "Attack2_3.png", "Attack3.png",
+				"Attack4.png", "Sneer.png", "Hurt.png", "Death.png",
+			]],
 		]:
 			for file_name in entry[1]:
 				paths.append("%s/%s" % [entry[0], file_name])
 	else:
+		for entry in [
+			["res://assets/craftpix/enemies/city/4", [
+				"Idle.png", "Walk.png", "Attack.png", "Hurt.png", "Death.png",
+			]],
+			["res://assets/library/robots_mechs/seaport_enemies/6", [
+				"Idle.png", "Run.png", "Attack.png", "Hurt.png", "Death.png",
+			]],
+			["res://assets/library/robots_mechs/cyberpunk_police/4 Patrol", [
+				"Idle.png", "Walk.png", "Attack.png", "Hurt.png", "Death.png",
+			]],
+		]:
+			for file_name in entry[1]:
+				paths.append("%s/%s" % [entry[0], file_name])
 		for file_name in ["Idle.png", "Walk.png", "Attack1.png", "Hurt.png", "Death.png"]:
 			paths.append("res://assets/craftpix/enemies/antagonist/2/%s" % file_name)
+		for file_name in [
+			"Idle.png", "Walk.png", "Walk_attack.png", "Attack.png",
+			"Fly_up.png", "Fly_down.png", "Hurt.png", "Death.png",
+			"Special1.png", "Special2.png",
+		]:
+			paths.append("res://assets/library/robots_mechs/battle_mecha/1/%s" % file_name)
 	for path in paths:
 		if not ResourceLoader.exists(path) or path in _asset_prewarm_pending:
 			continue
@@ -244,6 +322,8 @@ func _spawn_player() -> void:
 	player.spawn_position = PLAYER_SPAWN
 	player.position = PLAYER_SPAWN
 	combatant_container.add_child(player)
+	player.collision_layer |= ChallengeMap.PLAYER_GATE_BODY_LAYER
+	player.collision_mask |= ChallengeMap.ENCOUNTER_GATE_LAYER
 	player.apply_visual_scale_multiplier(1.2)
 	_basic_primary_data = player.primary_gun.data.duplicate(true) as GunData
 	_basic_secondary_data = player.gun_weapon.data.duplicate(true) as GunData
@@ -285,7 +365,7 @@ func _spawn_next_wave() -> void:
 	for index in enemy_count:
 		_spawn_minion(index)
 	for index in _get_crimson_walker_count(current_wave):
-		_spawn_crimson_walker(index)
+		_spawn_wave_elite(index)
 
 func _start_next_room_encounter() -> void:
 	if current_wave >= WAVE_COUNTS.size():
@@ -316,7 +396,10 @@ func _gather_support_allies_in_room(room_left: float) -> void:
 		var ally := support_allies[index]
 		if not is_instance_valid(ally) or not ally.is_alive:
 			continue
-		if ally.global_position.x <= room_left + 24.0 or ally.global_position.x >= room_right - 24.0:
+		# Allies behind the player remain in cleared rooms and walk/fly through
+		# the permanently open rear boundary. Only an ally that somehow reached
+		# the unopened room ahead is recovered to the current encounter.
+		if ally.global_position.x >= room_right - 24.0:
 			ally.global_position = Vector2(
 				clampf(player.global_position.x - 72.0 - index * 44.0, room_left + 48.0, room_right - 48.0),
 				player.global_position.y
@@ -328,21 +411,30 @@ func _get_crimson_walker_count(wave: int) -> int:
 		return 0
 	return 1 + floori(float(wave - 10) / 3.0)
 
+func _spawn_wave_elite(index: int) -> void:
+	if player_profile.selected_challenge_map == "chinese_street":
+		_spawn_crimson_walker(index)
+	else:
+		_spawn_dragoon_elite(index)
+
 func _spawn_minion(index: int) -> void:
 	var enemy := COMBATANT_SCENE.instantiate() as Combatant
 	enemy.display_name = "ENEMY %d-%d" % [current_wave, index + 1]
 	enemy.team_id = 1
-	# Ten waves cycle the pack's three blue mechanical units while health and
-	# bounty scale with the wave number. They share the 48×48 animation layout.
-	enemy.enemy_visual_profile = "%s_%d" % [
-		"chinese" if player_profile.selected_challenge_map == "chinese_street" else "city",
-		4 + posmod(current_wave - 1, 3),
-	]
+	# Both maps cycle three 48×48 units. Industrial slots 2 and 3 replace the
+	# former green hover/tread robots with the supplied blue melee quadruped and
+	# blue Patrol laser robot.
+	enemy.enemy_visual_profile = "chinese_%d" % (4 + posmod(current_wave - 1, 3)) \
+		if player_profile.selected_challenge_map == "chinese_street" \
+		else INDUSTRIAL_MINION_PROFILES[posmod(current_wave - 1, INDUSTRIAL_MINION_PROFILES.size())]
 	enemy.show_world_health_bar = true
 	enemy.death_height = 980.0
 	enemy.position = ENEMY_SPAWNS[index] + Vector2(current_room_index * ChallengeMap.ROOM_WIDTH, 0.0)
 	enemy.spawn_position = enemy.position
 	combatant_container.add_child(enemy)
+	# The encounter gate is player-only. Enemies must be able to enter through
+	# the front door and return naturally after being knocked outside it.
+	enemy.collision_mask &= ~ChallengeMap.ENCOUNTER_GATE_LAYER
 	# The 48 px mechanical minions were undersized beside the player at the
 	# larger game resolution. Enlarge authored pixels by 20% while preserving
 	# the existing collision footprint and floor baseline.
@@ -351,8 +443,57 @@ func _spawn_minion(index: int) -> void:
 	enemy_visual.position.y -= 6.0
 	enemy.health.max_health = 60.0 + current_wave * 12.0
 	enemy.health.reset_full()
-	enemy._equip_weapon_immediate(2)
-	enemy.set_controller(MINION_CONTROLLER.new())
+	# Enemy weapons need their own resources: raising their report must not
+	# mutate the player's shared rifle/pistol data.
+	enemy.primary_gun.data = enemy.primary_gun.data.duplicate(true)
+	enemy.gun_weapon.data = enemy.gun_weapon.data.duplicate(true)
+	enemy.melee_weapon.data = enemy.melee_weapon.data.duplicate(true)
+	var controller := MINION_CONTROLLER.new() as ChallengeEnemyController
+	if enemy.enemy_visual_profile == "police_patrol_4":
+		enemy.primary_gun.gun_data.base_damage = 18.0
+		enemy.primary_gun.gun_data.automatic = false
+		enemy.primary_gun.gun_data.fire_interval = 0.82
+		enemy.primary_gun.gun_data.projectile_speed = 1450.0
+		enemy.primary_gun.gun_data.hip_spread_degrees = 0.0
+		enemy.primary_gun.gun_data.aimed_spread_degrees = 0.0
+		enemy.primary_gun.gun_data.recoil_degrees = 0.0
+		enemy.primary_gun.gun_data.recoil_impulse = 35.0
+		enemy.primary_gun.gun_data.projectile_visual_scale = 0.10
+		enemy.primary_gun.gun_data.fire_volume_db = -6.0
+		enemy.primary_gun.projectile_texture_override = MINION_LASER_PROJECTILE
+		enemy.primary_gun.projectile_hframes_override = 1
+		enemy.primary_gun.projectile_animation_fps_override = 0.0
+		enemy.primary_gun.projectile_damage_type = &"laser"
+		enemy.primary_gun.projectile_spawn_offset_override = Vector2(16.0, -3.0)
+		enemy.primary_gun.fire_sound_override = MINION_LASER_FIRE_SOUND
+		enemy.primary_gun.fire_audio.max_polyphony = 2
+		enemy.primary_gun.shot_animation_duration = 0.38
+		enemy.primary_gun.prewarm_fire_sound(MINION_LASER_FIRE_SOUND)
+		controller.attack_range = 520.0
+		enemy._equip_weapon_immediate(0)
+	else:
+		enemy.primary_gun.gun_data.fire_volume_db = -3.0
+		enemy.gun_weapon.gun_data.fire_volume_db = -2.0
+		enemy.primary_gun.fire_sound_override = MINION_FIRE_SOUND
+		enemy.gun_weapon.fire_sound_override = MINION_FIRE_SOUND
+		enemy.primary_gun.fire_audio.max_polyphony = 6
+		enemy.gun_weapon.fire_audio.max_polyphony = 4
+		enemy.primary_gun.prewarm_fire_sound(MINION_FIRE_SOUND)
+		enemy.gun_weapon.prewarm_fire_sound(MINION_FIRE_SOUND)
+		if enemy.enemy_visual_profile == "seaport_6":
+			enemy.melee_weapon.data.base_damage = 24.0
+			enemy.melee_weapon.data.attack_range = 70.0
+			enemy.melee_weapon.data.windup_duration = 0.16
+			enemy.melee_weapon.data.active_duration = 0.14
+			enemy.melee_weapon.data.recovery_duration = 0.24
+			enemy.melee_weapon.data.combo_damage_multipliers = PackedFloat32Array([1.0])
+			enemy.melee_weapon.data.combo_knockback_multipliers = PackedFloat32Array([1.0])
+			controller.attack_range = 70.0
+		enemy._equip_weapon_immediate(2)
+	enemy.primary_gun.reset_state()
+	enemy.gun_weapon.reset_state()
+	enemy.melee_weapon.reset_state()
+	enemy.set_controller(controller)
 	enemy.controls_enabled = true
 	enemy.fell.connect(_on_combatant_fell)
 	enemy.died.connect(_on_enemy_died)
@@ -370,6 +511,7 @@ func _spawn_crimson_walker(index: int) -> void:
 		+ Vector2(current_room_index * ChallengeMap.ROOM_WIDTH, 0.0)
 	elite.spawn_position = elite.position
 	combatant_container.add_child(elite)
+	elite.collision_mask &= ~ChallengeMap.ENCOUNTER_GATE_LAYER
 	(elite.get_node("Visual") as Sprite2D).position.y = -22.0
 	elite.primary_gun.appearance.position.y = -22.0
 	elite.health.max_health = CRIMSON_WALKER_HEALTH
@@ -378,12 +520,64 @@ func _spawn_crimson_walker(index: int) -> void:
 	elite.primary_gun.gun_data.base_damage = 26.0
 	elite.primary_gun.gun_data.fire_interval = 0.72
 	elite.primary_gun.gun_data.projectile_speed = 1450.0
+	elite.primary_gun.gun_data.fire_volume_db = -1.0
+	elite.primary_gun.fire_audio.max_polyphony = 4
 	elite.primary_gun.projectile_visible = false
 	elite.primary_gun.shot_animation_duration = 0.48
 	elite.primary_gun.reset_state()
 	elite._equip_weapon_immediate(0)
 	var controller := CRIMSON_WALKER_CONTROLLER.new()
 	controller.configure(77103 + current_wave * 17 + index)
+	elite.set_controller(controller)
+	elite.controls_enabled = true
+	elite.fell.connect(_on_combatant_fell)
+	elite.died.connect(_on_enemy_died)
+	living_enemies.append(elite)
+
+func _spawn_dragoon_elite(index: int) -> void:
+	var elite := COMBATANT_SCENE.instantiate() as Combatant
+	elite.display_name = game_settings.text("challenge_elite_dragoon")
+	elite.team_id = 1
+	elite.enemy_visual_profile = "antagonist_2"
+	elite.set_meta("kill_bounty", CRIMSON_WALKER_BOUNTY)
+	elite.show_world_health_bar = true
+	elite.world_health_bar_y = DRAGOON_HEALTH_BAR_Y
+	elite.death_height = 980.0
+	elite.position = ELITE_SPAWNS[posmod(index, ELITE_SPAWNS.size())] \
+		+ Vector2(current_room_index * ChallengeMap.ROOM_WIDTH, 0.0)
+	elite.spawn_position = elite.position
+	combatant_container.add_child(elite)
+	elite.collision_mask &= ~ChallengeMap.ENCOUNTER_GATE_LAYER
+	(elite.get_node("Visual") as Sprite2D).position.y = -22.0
+	elite.primary_gun.appearance.position.y = -22.0
+	elite.apply_visual_scale_multiplier(DRAGOON_VISUAL_SCALE_MULTIPLIER)
+	# The pack's visible boot/contact pose extends below the physical stance
+	# baseline even though its alpha reaches row 95. Keep an explicit 16 px
+	# visual clearance above the capsule's floor-facing edge; this is based on
+	# the in-game platform contact, not merely the PNG cell boundary.
+	(elite.get_node("Visual") as Sprite2D).position.y = DRAGOON_VISUAL_Y
+	elite.health.max_health = CRIMSON_WALKER_HEALTH
+	elite.health.reset_full()
+	elite.primary_gun.data = elite.primary_gun.data.duplicate(true)
+	elite.primary_gun.gun_data.base_damage = DRAGOON_PROJECTILE_DAMAGE
+	elite.primary_gun.gun_data.fire_interval = 0.72
+	elite.primary_gun.gun_data.projectile_speed = 1450.0
+	elite.primary_gun.gun_data.fire_volume_db = -5.0
+	elite.primary_gun.projectile_texture_override = DRAGOON_PROJECTILE
+	elite.primary_gun.fire_sound_override = BOSS_FIRE_SOUND
+	elite.primary_gun.fire_audio.max_polyphony = 3
+	elite.primary_gun.shot_animation_duration = 0.48
+	elite.primary_gun.prewarm_fire_sound(BOSS_FIRE_SOUND)
+	elite.primary_gun.reset_state()
+	elite._equip_weapon_immediate(0)
+	elite.movement.max_speed *= DRAGOON_MOVEMENT_MULTIPLIER
+	elite.movement.minimum_jump_velocity *= DRAGOON_JUMP_MULTIPLIER
+	elite.movement.maximum_jump_velocity *= DRAGOON_JUMP_MULTIPLIER
+	elite.movement.minimum_diagonal_jump_speed *= DRAGOON_JUMP_MULTIPLIER
+	elite.movement.maximum_diagonal_jump_speed *= DRAGOON_JUMP_MULTIPLIER
+	elite.movement.maximum_run_up_bonus_speed *= DRAGOON_JUMP_MULTIPLIER
+	var controller := MINION_CONTROLLER.new() as ChallengeEnemyController
+	controller.attack_range = 520.0
 	elite.set_controller(controller)
 	elite.controls_enabled = true
 	elite.fell.connect(_on_combatant_fell)
@@ -398,37 +592,119 @@ func _spawn_boss() -> void:
 	boss.display_name = _get_boss_name()
 	boss.team_id = 1
 	boss.enemy_visual_profile = "robot_boss_1" \
-		if player_profile.selected_challenge_map == "chinese_street" else "antagonist_2"
+		if player_profile.selected_challenge_map == "chinese_street" else "battle_mecha_1"
 	boss.show_world_health_bar = false
 	boss.death_height = 980.0
+	var boss_room_left := ChallengeMap.BOSS_ROOM_INDEX * ChallengeMap.ROOM_WIDTH
 	boss.position = Vector2(
-		ChallengeMap.BOSS_ROOM_INDEX * ChallengeMap.ROOM_WIDTH + 1220.0,
-		690.0
+		boss_room_left + (1220.0 if boss.enemy_visual_profile == "robot_boss_1" else 850.0),
+		690.0 if boss.enemy_visual_profile == "robot_boss_1" else 620.0
 	)
 	boss.spawn_position = boss.position
 	combatant_container.add_child(boss)
-	# Both map bosses use authored 96×96 frames. Lift their foot baseline so
-	# they rest on, not inside, floors.
-	(boss.get_node("Visual") as Sprite2D).position.y = -22.0
+	boss.collision_mask &= ~ChallengeMap.ENCOUNTER_GATE_LAYER
+	# Both map bosses use authored 96×96 frames. The crimson warrior's pixels
+	# reach the bottom row and are enlarged to 180%, so its baseline is lifted
+	# to -48 px to keep the authored feet on the collision body's floor line.
+	(boss.get_node("Visual") as Sprite2D).position.y = CRIMSON_WARRIOR_VISUAL_Y \
+		if boss.enemy_visual_profile == "robot_boss_1" else MARAUDER_VISUAL_Y
 	if boss.enemy_visual_profile == "robot_boss_1":
-		(boss.get_node("Visual") as Sprite2D).scale = Vector2.ONE * 1.5
-	boss.primary_gun.appearance.position.y = -22.0
-	boss.health.max_health = 3600.0
+		(boss.get_node("Visual") as Sprite2D).scale = \
+			Vector2.ONE * CRIMSON_WARRIOR_VISUAL_SCALE
+	else:
+		(boss.get_node("Visual") as Sprite2D).scale = Vector2.ONE * MARAUDER_VISUAL_SCALE
+		_configure_marauder_collision(boss)
+	boss.primary_gun.appearance.position.y = CRIMSON_WARRIOR_VISUAL_Y \
+		if boss.enemy_visual_profile == "robot_boss_1" else MARAUDER_VISUAL_Y
+	boss.health.max_health = CRIMSON_WARRIOR_HEALTH \
+		if boss.enemy_visual_profile == "robot_boss_1" else MARAUDER_HEALTH
 	boss.health.reset_full()
 	boss.primary_gun.data = boss.primary_gun.data.duplicate(true)
-	boss.primary_gun.gun_data.base_damage = 48.0
-	boss.primary_gun.gun_data.fire_interval = 0.24
+	boss.primary_gun.gun_data.base_damage = 48.0 \
+		if boss.enemy_visual_profile == "robot_boss_1" else 20.0
+	boss.primary_gun.gun_data.automatic = boss.enemy_visual_profile != "robot_boss_1"
+	boss.primary_gun.gun_data.fire_interval = 0.24 \
+		if boss.enemy_visual_profile == "robot_boss_1" else 0.12
 	boss.primary_gun.gun_data.hip_spread_degrees = 2.0
-	boss.primary_gun.projectile_texture_override = BOSS_PROJECTILE
-	boss.primary_gun.fire_sound_override = BOSS_FIRE_SOUND
-	boss.primary_gun.gun_data.fire_volume_db = -6.0
+	# Marauder fires ten times per second. Generic gun recoil writes directly to
+	# body velocity (outside receive_damage), so permanent super armor cannot
+	# suppress it; firing left repeatedly drove the boss right into the wall and
+	# down toward the floor. Keep visual recoil/spread but remove body impulse.
+	if boss.enemy_visual_profile == "battle_mecha_1":
+		boss.primary_gun.gun_data.recoil_impulse = 0.0
+	boss.primary_gun.projectile_texture_override = DRAGOON_PROJECTILE \
+		if boss.enemy_visual_profile == "robot_boss_1" else BATTLE_MECHA_PROJECTILE
+	boss.primary_gun.projectile_hframes_override = 1 \
+		if boss.enemy_visual_profile == "robot_boss_1" else 6
+	boss.primary_gun.projectile_animation_fps_override = 0.0 \
+		if boss.enemy_visual_profile == "robot_boss_1" else 12.0
+	boss.primary_gun.projectile_spawn_offset_override = Vector2.INF \
+		if boss.enemy_visual_profile == "robot_boss_1" else MARAUDER_AIM_OFFSET
+	boss.primary_gun.fire_sound_override = BOSS_FIRE_SOUND \
+		if boss.enemy_visual_profile == "robot_boss_1" else INDUSTRIAL_BOSS_FIRE_SOUND
+	# The crimson warrior's energy shot is played on its dedicated non-spatial
+	# action voice by the controller. Silence the gun node to avoid a duplicate
+	# generic report; Marauder uses the requested imported AK report.
+	boss.primary_gun.gun_data.fire_volume_db = -80.0 \
+		if boss.enemy_visual_profile == "robot_boss_1" else -4.0
+	boss.primary_gun.shot_animation_duration = 0.5
+	boss.primary_gun.fire_audio.max_polyphony = 4
+	if boss.enemy_visual_profile != "robot_boss_1":
+		# This source already contains a complete 15-round automatic burst.
+		# Let each clip finish so successive projectiles do not stack multiple
+		# full AK bursts on top of one another.
+		boss.primary_gun.finish_fire_sound_before_retrigger = true
+		boss.primary_gun.prewarm_fire_sound(INDUSTRIAL_BOSS_FIRE_SOUND)
 	boss.primary_gun.reset_state()
 	boss._equip_weapon_immediate(0)
 	if boss.enemy_visual_profile == "robot_boss_1":
 		boss.set_controller(CRIMSON_WARRIOR_CONTROLLER.new())
 	else:
-		var controller := BOT_CONTROLLER.new() as BotController
-		controller.configure(99001, -1.0)
+		# Marauder is deliberately slower and less agile than Crimson Warrior,
+		# but its heavy chassis has permanent super armor: damage still applies
+		# while knockback and hitstun cannot push it into the room wall/floor.
+		boss.movement.max_speed = 180.0
+		boss.movement.ground_acceleration = 1300.0
+		boss.movement.air_acceleration = 650.0
+		boss.movement.minimum_jump_velocity = -380.0
+		boss.movement.maximum_jump_velocity = -620.0
+		boss.movement.minimum_diagonal_jump_speed = 220.0
+		boss.movement.maximum_diagonal_jump_speed = 300.0
+		boss.movement.maximum_run_up_bonus_speed = 70.0
+		# Reuse the authored Fly_up/Fly_down sheets for genuine hover movement.
+		# Its complete flight envelope remains below the singer's 220/110/780.
+		boss.flight_enabled = true
+		boss.hover_flight_enabled = true
+		boss.flight_speed = 150.0
+		boss.flight_descent_speed = 75.0
+		boss.flight_acceleration = 520.0
+		# A hovering boss does not need terrain collision in the platform-free
+		# final room. Removing the world mask prevents its large capsule from
+		# wedging against the right wall/floor; the controller's explicit room
+		# rectangle is now the sole, deterministic containment mechanism.
+		boss.collision_mask = 0
+		# Keep the body above grounded targets. This must not reuse the negative
+		# muzzle Y offset: doing so makes the flight controller descend beneath
+		# the floor and leaves the authored feet embedded in it.
+		boss.flight_hover_offset = MARAUDER_HOVER_OFFSET
+		boss.knockback_immunity_override = true
+		boss.set_meta("super_armor_active", true)
+		var controller := MINION_CONTROLLER.new() as ChallengeEnemyController
+		controller.attack_range = 650.0
+		controller.preferred_horizontal_distance = MARAUDER_APPROACH_DISTANCE
+		controller.aim_origin_offset = MARAUDER_AIM_OFFSET
+		controller.horizontal_air_fire = true
+		controller.prioritize_player_actor = true
+		controller.flight_containment_rect = Rect2(
+			Vector2(
+				boss_room_left + MARAUDER_ROOM_MARGIN_X,
+				MARAUDER_MINIMUM_FLIGHT_Y
+			),
+			Vector2(
+				ChallengeMap.ROOM_WIDTH - MARAUDER_ROOM_MARGIN_X * 2.0,
+				MARAUDER_MAXIMUM_FLIGHT_Y - MARAUDER_MINIMUM_FLIGHT_Y
+			)
+		)
 		boss.set_controller(controller)
 	boss.controls_enabled = true
 	boss.fell.connect(_on_combatant_fell)
@@ -436,6 +712,19 @@ func _spawn_boss() -> void:
 	living_enemies.append(boss)
 	boss_panel.visible = true
 	_show_event(game_settings.text("challenge_boss_arrives"))
+
+func _configure_marauder_collision(marauder: Combatant) -> void:
+	# The Marauder presentation was reduced to one third of its former 5× size;
+	# scale the collision body and its offset by the same factor.
+	var body_shape := CapsuleShape2D.new()
+	body_shape.radius = 55.0 / 3.0
+	body_shape.height = 400.0 / 3.0
+	marauder.collision_shape.shape = body_shape
+	marauder.collision_shape.position = Vector2(0.0, -54.0)
+	var hurt_shape := body_shape.duplicate() as CapsuleShape2D
+	var hurt_collision := marauder.hurtbox.get_node("CollisionShape2D") as CollisionShape2D
+	hurt_collision.shape = hurt_shape
+	hurt_collision.position = Vector2(0.0, -54.0)
 
 func _on_enemy_died(victim: Combatant, final_damage: DamageInfo) -> void:
 	var defeated_boss := victim == boss or challenge_state == ChallengeState.BOSS
@@ -446,7 +735,32 @@ func _on_enemy_died(victim: Combatant, final_damage: DamageInfo) -> void:
 		if bounty > 0:
 			_show_event(game_settings.text("challenge_bounty") % bounty)
 		return
+	_complete_encounter(defeated_boss, bounty)
+
+func _reconcile_living_enemies() -> void:
+	if challenge_state != ChallengeState.ACTIVE and challenge_state != ChallengeState.BOSS:
+		return
+	var removed_dead_entry := false
+	for index in range(living_enemies.size() - 1, -1, -1):
+		var enemy := living_enemies[index]
+		if enemy == null or not is_instance_valid(enemy):
+			living_enemies.remove_at(index)
+			removed_dead_entry = true
+		elif not enemy.is_alive:
+			living_enemies.remove_at(index)
+			_cleanup_enemy_later(enemy)
+			removed_dead_entry = true
+	if removed_dead_entry and living_enemies.is_empty():
+		# The regular died signal handles rewards and reaches this state in the
+		# same frame. This fallback prevents an invalid/dead stale roster entry
+		# from keeping the encounter gates locked forever.
+		_complete_encounter(challenge_state == ChallengeState.BOSS, 0)
+
+func _complete_encounter(defeated_boss: bool, bounty: int) -> void:
 	if defeated_boss:
+		# The boss is the eighteenth encounter. Preserve that final wave state for
+		# the victory overlay instead of leaving the HUD on the last regular wave.
+		current_wave = TOTAL_ROUNDS
 		_finish_challenge(true)
 	else:
 		challenge_state = ChallengeState.BETWEEN_WAVES
@@ -546,7 +860,7 @@ func _update_hud() -> void:
 	if player == null:
 		return
 	var player_ratio := player.health.get_ratio()
-	var health_width := 240.0 * player_ratio
+	var health_width := 248.0 * player_ratio
 	if not is_equal_approx(health_fill.size.x, health_width):
 		health_fill.size.x = health_width
 	_set_label_text(health_text, "%d / %d" % [player.health.current_health, player.health.max_health])
@@ -566,6 +880,7 @@ func _update_hud() -> void:
 	_set_label_text(ammo_label, ammo_text)
 	_set_label_text(wave_label, game_settings.text("challenge_boss_wave") \
 		if challenge_state == ChallengeState.BOSS \
+			or (challenge_state == ChallengeState.WON and boss != null and is_instance_valid(boss)) \
 		else game_settings.text("challenge_wave") % [current_wave, TOTAL_ROUNDS])
 	_set_label_text(enemy_label, game_settings.text("challenge_enemies") % living_enemies.size())
 	_set_label_text(credits_label, game_settings.text("challenge_credits") % [
@@ -745,6 +1060,8 @@ func get_support_cost(support_type: String) -> int:
 			return SUPPORT_SAMURAI_COST
 		"cannoneer":
 			return SUPPORT_CANNONEER_COST
+		"singer":
+			return SUPPORT_SINGER_COST
 	return 0
 
 func get_support_name(support_type: String) -> String:
@@ -780,6 +1097,8 @@ func _spawn_support_ally(support_type := "rifle") -> void:
 		ally.enemy_visual_profile = "chinese_2"
 	elif support_type == "cannoneer":
 		ally.enemy_visual_profile = "chinese_boss_2"
+	elif support_type == "singer":
+		ally.enemy_visual_profile = "chinese_boss_3"
 	ally.show_world_health_bar = true
 	ally.death_height = 980.0
 	ally.position = Vector2(
@@ -788,11 +1107,17 @@ func _spawn_support_ally(support_type := "rifle") -> void:
 	)
 	ally.spawn_position = ally.position
 	combatant_container.add_child(ally)
+	# Allies deliberately retain the terrain-only mask from combatant.tscn.
+	# They can cross encounter gates to regroup, while floors and world bounds
+	# remain solid.
+	ally.collision_mask &= ~ChallengeMap.ENCOUNTER_GATE_LAYER
 	ally.health.max_health = 170.0
 	if support_type == "samurai":
-		ally.health.max_health = 1200.0
+		ally.health.max_health = 1000.0
 	elif support_type == "cannoneer":
 		ally.health.max_health = 1000.0
+	elif support_type == "singer":
+		ally.health.max_health = 700.0
 	ally.health.reset_full()
 	ally.primary_gun.data = ally.primary_gun.data.duplicate(true)
 	ally.gun_weapon.data = ally.gun_weapon.data.duplicate(true)
@@ -804,12 +1129,22 @@ func _spawn_support_ally(support_type := "rifle") -> void:
 		ally.melee_weapon.data.base_damage = 38.0
 		ally.melee_weapon.data.attack_range = 78.0
 		ally.melee_weapon.data.knockback = Vector2(360.0, -120.0)
+		# The authored samurai attack is a quick raise -> falling-cut two-beat,
+		# rather than the player's three-hit bayonet combo.
+		# Twice the former slash speed: preserve the authored opening/up-cut/
+		# down-cut order while halving the duration of every attack phase.
+		ally.melee_weapon.data.windup_duration = 0.05
+		ally.melee_weapon.data.active_duration = 0.065
+		ally.melee_weapon.data.recovery_duration = 0.06
+		ally.melee_weapon.data.combo_damage_multipliers = PackedFloat32Array([1.0])
+		ally.melee_weapon.data.combo_knockback_multipliers = PackedFloat32Array([1.0])
 		ally.melee_weapon.data.block_damage_multiplier = 0.1
 		ally.melee_weapon.life_steal_ratio = 0.30
 		ally.reflect_projectiles_while_blocking = true
 		ally.perfect_parry_enabled = false
-		ally.guard_counter_chance = 0.35
-		ally.guard_counter_stagger = 0.5
+		# The old random guard counter is disabled. Its ranged defense now comes
+		# from the blade arc of the normal attack itself.
+		ally.guard_counter_chance = 0.0
 		ally._equip_weapon_immediate(2)
 		var samurai_controller := SUPPORT_CONTROLLER.new() as ChallengeSupportController
 		samurai_controller.configure(ChallengeSupportController.Role.SAMURAI)
@@ -818,9 +1153,15 @@ func _spawn_support_ally(support_type := "rifle") -> void:
 		(ally.get_node("Visual") as Sprite2D).position.y = -7.0
 		ally.primary_gun.appearance.position.y = -7.0
 		ally.primary_gun.data = ally.primary_gun.data.duplicate(true)
-		ally.primary_gun.gun_data.base_damage = 200.0
+		ally.primary_gun.gun_data.base_damage = 300.0
 		ally.primary_gun.gun_data.fire_interval = 1.24
 		ally.primary_gun.gun_data.automatic = false
+		# Attack2 is an authored horizontal beam. Random firearm spread or
+		# accumulated muzzle climb would separate the invisible damage ray from
+		# the pixels and could make it skip enemies farther down the same line.
+		ally.primary_gun.gun_data.hip_spread_degrees = 0.0
+		ally.primary_gun.gun_data.aimed_spread_degrees = 0.0
+		ally.primary_gun.gun_data.recoil_degrees = 0.0
 		ally.primary_gun.gun_data.recoil_impulse = 70.0
 		ally.primary_gun.gun_data.projectile_speed = 6000.0
 		ally.primary_gun.gun_data.projectile_visual_scale = 13.0
@@ -829,6 +1170,7 @@ func _spawn_support_ally(support_type := "rifle") -> void:
 		ally.primary_gun.projectile_visible = false
 		ally.primary_gun.projectile_pierces_enemies = true
 		ally.primary_gun.projectile_reflectable = false
+		ally.primary_gun.projectile_damage_type = &"artillery_laser"
 		ally.primary_gun.projectile_instant_distance = 2400.0
 		# Match the invisible damage ray to Attack2.png's rendered chest beam.
 		# The visual is shifted up 7 px and scaled 1.25, so (8, 5) becomes
@@ -849,6 +1191,53 @@ func _spawn_support_ally(support_type := "rifle") -> void:
 		var cannon_controller := SUPPORT_CONTROLLER.new() as ChallengeSupportController
 		cannon_controller.configure(ChallengeSupportController.Role.CANNONEER)
 		ally.set_controller(cannon_controller)
+	elif support_type == "singer":
+		var singer_visual := ally.get_node("Visual") as Sprite2D
+		singer_visual.position.y = -17.0
+		# The 72×72 singer sheet is taller than regular combatants. Keep the
+		# health bar above the hair instead of crossing the face.
+		ally.world_health_bar_y = -88.0
+		ally.primary_gun.appearance.position.y = -17.0
+		ally.flight_enabled = true
+		ally.hover_flight_enabled = true
+		ally.flight_speed = 220.0
+		# Still visibly slower than ascent, but fast enough to cross a roof and
+		# enter the tight heal lock before the target is defeated.
+		ally.flight_descent_speed = 110.0
+		ally.flight_acceleration = 780.0
+		# Attack1_1 is the supplied four-frame hand-shot strip. Laser-bullet pack
+		# number 07 supplies a compact cyan projectile matching the singer.
+		ally.primary_gun.gun_data.base_damage = 20.0
+		ally.primary_gun.gun_data.fire_interval = 0.34
+		ally.primary_gun.gun_data.automatic = true
+		ally.primary_gun.gun_data.hip_spread_degrees = 0.0
+		ally.primary_gun.gun_data.aimed_spread_degrees = 0.0
+		ally.primary_gun.gun_data.recoil_degrees = 0.0
+		ally.primary_gun.gun_data.recoil_impulse = 0.0
+		ally.primary_gun.gun_data.projectile_speed = 1250.0
+		# The source has a large transparent/glow canvas; 10% produces a compact
+		# roughly 12×12 shot instead of the former oversized 96 px presentation.
+		ally.primary_gun.gun_data.projectile_visual_scale = 0.10
+		ally.primary_gun.gun_data.fire_volume_db = -11.0
+		ally.primary_gun.projectile_texture_override = SINGER_PROJECTILE
+		ally.primary_gun.projectile_hframes_override = 1
+		ally.primary_gun.projectile_animation_fps_override = 0.0
+		ally.primary_gun.projectile_damage_type = &"energy"
+		ally.primary_gun.projectile_spawn_offset_override = Vector2(22.0, -19.0)
+		ally.primary_gun.fire_sound_override = SINGER_FIRE_SOUND
+		ally.primary_gun.fire_audio.max_polyphony = 2
+		ally.primary_gun.shot_animation_duration = 0.34
+		ally.primary_gun.prewarm_fire_sound(SINGER_FIRE_SOUND)
+		ally.primary_gun.reset_state()
+		# Hover support must cross every one-way roof to reach a player/teammate
+		# below it. A small downward nudge was frame- and platform-dependent;
+		# explicit per-body exceptions make jump platforms transparent to the
+		# singer while the full ground and world walls remain solid.
+		for map_child in challenge_map.get_children():
+			if map_child is StaticBody2D and map_child.get_meta("one_way", false):
+				ally.add_collision_exception_with(map_child as PhysicsBody2D)
+		ally._equip_weapon_immediate(0)
+		ally.set_controller(SINGER_SUPPORT_CONTROLLER.new())
 	else:
 		ally._equip_weapon_immediate(0)
 		var rifle_controller := BOT_CONTROLLER.new() as BotController

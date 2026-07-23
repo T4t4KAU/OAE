@@ -40,6 +40,10 @@ func get_command(combatant: Combatant) -> CombatCommand:
 
 	command.move_axis = _move_direction
 	command.aim_direction = Vector2(_move_direction, 0.0)
+	if (_target == null or not is_instance_valid(_target) or not _target.is_alive) \
+			and not str(combatant.get_meta("support_type", "")).is_empty():
+		_apply_support_follow(combatant, command)
+		return command
 	if _target != null and is_instance_valid(_target) and _target.is_alive:
 		var offset := _target.global_position - combatant.global_position
 		var target_distance := offset.length()
@@ -77,6 +81,38 @@ func get_command(combatant: Combatant) -> CombatCommand:
 		command.jump_held = true
 		_jump_remaining = _rng.randf_range(1.4, 3.4)
 	return command
+
+func _apply_support_follow(combatant: Combatant, command: CombatCommand) -> void:
+	var anchor := _find_support_anchor(combatant)
+	if anchor == null:
+		command.move_axis = 0.0
+		return
+	var serial := int(combatant.get_meta("support_serial", 1))
+	var follow_distance := 82.0 + float(posmod(serial - 1, 3)) * 42.0
+	var desired_x := anchor.global_position.x - anchor.facing * follow_distance
+	var offset := Vector2(desired_x - combatant.global_position.x, anchor.global_position.y - combatant.global_position.y)
+	command.aim_direction = Vector2(signf(offset.x), 0.0) if not is_zero_approx(offset.x) \
+		else Vector2(combatant.facing, 0.0)
+	command.move_axis = signf(offset.x) if absf(offset.x) > 42.0 else 0.0
+	if offset.y < -65.0 and combatant.is_on_floor():
+		command.jump_pressed = true
+		command.jump_held = true
+	elif offset.y > 85.0:
+		command.drop_through_pressed = true
+
+func _find_support_anchor(combatant: Combatant) -> Combatant:
+	var nearest: Combatant
+	var nearest_distance := INF
+	for candidate in Combatant.get_active_roster():
+		if candidate == combatant or not candidate.is_alive \
+				or candidate.team_id != combatant.team_id \
+				or not str(candidate.get_meta("support_type", "")).is_empty():
+			continue
+		var distance := combatant.global_position.distance_squared_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest = candidate
+			nearest_distance = distance
+	return nearest
 
 func _has_clear_line(combatant: Combatant, target: Combatant) -> bool:
 	_line_query.from = combatant.global_position

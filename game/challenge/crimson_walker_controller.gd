@@ -3,6 +3,8 @@ extends ControllerBase
 
 enum AttackMode { NONE, SHOT, BURST, PIERCING_LASER, EVADE, SPECIAL }
 
+const SPECIAL_TELEPORT_MAX_DISTANCE := 240.0
+
 const ANIMATIONS := {
 	AttackMode.SHOT: &"enemy_attack_1",
 	# The source pack's promotional Attack2/Attack3 rows were exported as
@@ -122,18 +124,41 @@ func _resolve_events() -> void:
 				_event_index = 1
 		AttackMode.SPECIAL:
 			if _event_index == 0 and _elapsed >= 0.36:
-				_combatant.feedback.play_enemy_attack_heavy()
 				if _target != null and is_instance_valid(_target):
 					var side := -signf(_target.global_position.x - _combatant.global_position.x)
 					if is_zero_approx(side):
 						side = -_combatant.facing
-					_combatant.global_position.x = clampf(_target.global_position.x + side * 90.0, 90.0, 2310.0)
+					# Late-wave rooms live far beyond the first 2,400 pixels. The old
+					# absolute clamp teleported this elite back into room 1, leaving an
+					# invisible but alive enemy that permanently kept later gates locked.
+					var room_index := clampi(
+						floori(_combatant.global_position.x / ChallengeMap.ROOM_WIDTH),
+						0,
+						ChallengeMap.ROOM_COUNT - 1
+					)
+					var room_left := float(room_index) * ChallengeMap.ROOM_WIDTH
+					var desired_x := _target.global_position.x + side * 90.0
+					# Special is a short combat blink, not a room-wide teleport.
+					# Clamp around the walker's current position first, then keep
+					# the result inside the active room.
+					var nearby_x := clampf(
+						desired_x,
+						_combatant.global_position.x - SPECIAL_TELEPORT_MAX_DISTANCE,
+						_combatant.global_position.x + SPECIAL_TELEPORT_MAX_DISTANCE
+					)
+					_combatant.global_position.x = clampf(
+						nearby_x,
+						room_left + 72.0,
+						room_left + ChallengeMap.ROOM_WIDTH - 72.0
+					)
 					_combatant.reset_physics_interpolation()
 					_combatant.facing = -side
+				_combatant.feedback.play_enemy_attack_heavy()
 				_damage_line(30.0, 135.0, 110.0, true)
 				_event_index = 1
 
-func _damage_line(damage: float, horizontal_range: float, vertical_range: float, both_sides: bool) -> void:
+func _damage_line(damage: float, horizontal_range: float, vertical_range: float, both_sides: bool) -> float:
+	var damage_dealt := 0.0
 	var laser_block_distance := _get_laser_block_distance(horizontal_range, vertical_range) \
 		if current_attack == AttackMode.PIERCING_LASER else INF
 	for candidate in Combatant.get_active_roster():
@@ -154,6 +179,8 @@ func _damage_line(damage: float, horizontal_range: float, vertical_range: float,
 		info.damage_type = &"laser" if current_attack == AttackMode.PIERCING_LASER else &"physical"
 		if target.receive_damage(info):
 			last_damage_dealt += damage
+			damage_dealt += damage
+	return damage_dealt
 
 func _get_laser_block_distance(horizontal_range: float, vertical_range: float) -> float:
 	var nearest := INF
@@ -161,7 +188,7 @@ func _get_laser_block_distance(horizontal_range: float, vertical_range: float) -
 		if target == _combatant or not target.is_alive \
 				or target.team_id == _combatant.team_id \
 				or target.enemy_visual_profile != "chinese_2" \
-				or not target.is_blocking_attack_from(_combatant):
+				or not target.is_blocking_ranged_attack_from(_combatant):
 			continue
 		var offset := target.global_position - _combatant.global_position
 		if absf(offset.x) > horizontal_range or absf(offset.y) > vertical_range \

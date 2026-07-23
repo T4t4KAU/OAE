@@ -47,10 +47,15 @@ func _run() -> void:
 	await physics_frame
 	var walker := challenge.living_enemies[-1]
 	assert(walker.controller.get_script() == WALKER_CONTROLLER)
+	assert(is_equal_approx(walker.primary_gun.gun_data.fire_volume_db, -1.0))
+	assert(walker.primary_gun.fire_audio.max_polyphony == 4)
+	walker.primary_gun._play_fire_sound()
+	assert(walker.primary_gun.fire_audio.playing)
+	assert(walker.primary_gun.fire_audio.stream != null)
 	walker.feedback.play_damage(challenge.player)
-	assert(walker.feedback.impact_audio.stream.resource_path.ends_with("robot_impact.wav"))
+	assert(walker.feedback.impact_audio.stream.resource_path.ends_with("player_bullet_impact.wav"))
 	challenge.player.feedback.play_damage(walker)
-	assert(challenge.player.feedback.impact_audio.stream.resource_path.ends_with("impact_heavy.wav"))
+	assert(challenge.player.feedback.impact_audio.stream.resource_path.ends_with("strike (20).wav"))
 	var walker_controller = walker.controller
 	walker.controls_enabled = false
 	for combatant in challenge.living_enemies:
@@ -80,9 +85,13 @@ func _run() -> void:
 	assert(walker_visual.laser_extension.points[1].x == 2400.0)
 	for _frame in 20:
 		await physics_frame
-	assert(walker.feedback.action_audio.stream.resource_path.ends_with("boss_big_gun.ogg"))
+	assert(walker.feedback.get_action_audio_player().stream.resource_path.ends_with(
+		"Advanced_alien_energ_.wav"
+	))
+	assert(is_equal_approx(walker.feedback.get_action_audio_player().volume_db, -1.0))
+	assert(walker.feedback.get_action_audio_player().pitch_scale <= 0.82)
 	assert(challenge.player.health.current_health == 460.0)
-	assert(challenge.support_allies[0].health.current_health == 1160.0)
+	assert(challenge.support_allies[0].health.current_health == 960.0)
 	for mode in [
 		WALKER_CONTROLLER.AttackMode.SHOT,
 		WALKER_CONTROLLER.AttackMode.BURST,
@@ -97,9 +106,10 @@ func _run() -> void:
 	await physics_frame
 	assert(challenge.boss.display_name == root.get_node("GameSettings").text("challenge_boss_name_red"))
 	assert(challenge.boss.enemy_visual_profile == "robot_boss_1")
-	assert(challenge.boss.health.max_health == 3600.0)
+	assert(challenge.boss.health.max_health == 5600.0)
 	assert(challenge.boss.primary_gun.gun_data.base_damage == 48.0)
-	assert((challenge.boss.get_node("Visual") as Sprite2D).scale == Vector2.ONE * 1.5)
+	assert((challenge.boss.get_node("Visual") as Sprite2D).scale == Vector2.ONE * 1.8)
+	assert((challenge.boss.get_node("Visual") as Sprite2D).position.y == -48.0)
 	assert(challenge.boss.controller.get_script() == CRIMSON_CONTROLLER)
 	var warrior_controller = challenge.boss.controller
 	assert(warrior_controller.ATTACK_RECOVERY == 0.45)
@@ -133,7 +143,9 @@ func _run() -> void:
 			challenge.player.health.current_health,
 			warrior_controller.last_damage_dealt,
 		])
-	assert(challenge.boss.feedback.action_audio.stream.resource_path.ends_with("enemy_attack_heavy.wav"))
+	assert(challenge.boss.feedback.get_action_audio_player().stream.resource_path.ends_with(
+		"sword_whoosh_03.wav"
+	))
 	challenge.player.health.reset_full()
 	challenge.player.global_position = Vector2(995, 700)
 	warrior_controller.force_attack_for_test(CRIMSON_CONTROLLER.AttackMode.RUSH)
@@ -142,18 +154,43 @@ func _run() -> void:
 	assert((challenge.boss.get_node("Visual") as CombatantVisual).texture.resource_path.ends_with("robot_sprite_pack/1/Attack2.png"))
 	for _frame in 50:
 		await physics_frame
-	assert(challenge.boss.feedback.action_audio.stream.resource_path.ends_with("enemy_attack_light.wav"))
+	assert(challenge.boss.feedback.get_action_audio_player().stream.resource_path.ends_with(
+		"sword_whoosh_03.wav"
+	))
 	assert(challenge.player.health.current_health == 428.0)
 	challenge.player.health.reset_full()
+	challenge.player.controls_enabled = false
 	challenge.player.global_position = Vector2(1200, 700)
+	challenge.player.velocity = Vector2.ZERO
+	challenge.boss.global_position = Vector2(900, 700)
+	challenge.boss.velocity = Vector2.ZERO
+	challenge.boss.facing = 1.0
+	for ally_index in challenge.support_allies.size():
+		challenge.support_allies[ally_index].global_position = Vector2(
+			620.0 - ally_index * 80.0,
+			700.0
+		)
 	challenge.boss.controls_enabled = true
+	# This assertion verifies the energy projectile's exact 65 damage. Pin the
+	# intended target so a nearer surviving support ally cannot make the test
+	# nondeterministically validate a different victim.
+	warrior_controller._target = challenge.player
+	warrior_controller._target_refresh_remaining = 10.0
 	warrior_controller.force_attack_for_test(CRIMSON_CONTROLLER.AttackMode.ENERGY_SHOT)
 	for _frame in 5:
 		await physics_frame
 	assert((challenge.boss.get_node("Visual") as CombatantVisual).texture.resource_path.ends_with("robot_sprite_pack/1/Attack3.png"))
 	for _frame in 55:
 		await physics_frame
-	assert(challenge.player.health.current_health == 435.0)
+	assert(challenge.player.health.current_health == 435.0, \
+		"energy health=%s damage=%s cooldown=%s ammo=%s boss=%s player=%s" % [
+			challenge.player.health.current_health,
+			warrior_controller.last_damage_dealt,
+			challenge.boss.primary_gun.fire_cooldown_remaining,
+			challenge.boss.primary_gun.magazine_ammo,
+			challenge.boss.global_position,
+			challenge.player.global_position,
+		])
 	challenge.boss.controls_enabled = false
 	challenge.player.health.reset_full()
 	challenge.player.global_position = Vector2(1800, 700)
@@ -161,9 +198,25 @@ func _run() -> void:
 	for _frame in 5:
 		await physics_frame
 	assert((challenge.boss.get_node("Visual") as CombatantVisual).texture.resource_path.ends_with("robot_sprite_pack/1/Attack4.png"))
+	var crimson_laser_audio := challenge.boss.feedback.get_enemy_laser_audio_player()
+	assert(crimson_laser_audio != null)
+	assert(crimson_laser_audio.playing)
+	assert(crimson_laser_audio.stream.resource_path.ends_with(
+		"Advanced_alien_energ_.wav"
+	))
+	assert(is_equal_approx(crimson_laser_audio.volume_db, 1.0))
+	challenge.boss.feedback.play_crimson_warrior_melee()
+	await physics_frame
+	assert(crimson_laser_audio.playing)
+	assert(crimson_laser_audio.stream.resource_path.ends_with(
+		"Advanced_alien_energ_.wav"
+	))
+	var laser_action_count := challenge.boss.feedback.action_sound_play_count
 	for _frame in 59:
 		await physics_frame
-	assert(challenge.boss.feedback.action_audio.stream.resource_path.ends_with("boss_big_gun.ogg"))
+	assert(crimson_laser_audio.stream.resource_path.ends_with("Advanced_alien_energ_.wav"))
+	assert(crimson_laser_audio.pitch_scale <= 0.82)
+	assert(challenge.boss.feedback.action_sound_play_count == laser_action_count)
 	assert(challenge.player.health.current_health == 400.0)
 	challenge.player.health.reset_full()
 	challenge.player.global_position = Vector2(800, 700)
@@ -173,7 +226,9 @@ func _run() -> void:
 	assert((challenge.boss.get_node("Visual") as CombatantVisual).texture.resource_path.ends_with("robot_sprite_pack/1/Special.png"))
 	for _frame in 45:
 		await physics_frame
-	assert(challenge.boss.feedback.action_audio.stream.resource_path.ends_with("enemy_attack_heavy.wav"))
+	assert(challenge.boss.feedback.get_action_audio_player().stream.resource_path.ends_with(
+		"sword_whoosh_03.wav"
+	))
 	assert(challenge.player.health.current_health == 420.0)
 	print("Chinese street smoke test passed: map theme, matching enemies, samurai and heavy gunner assets.")
 	quit()

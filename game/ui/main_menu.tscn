@@ -176,7 +176,7 @@ offset_right = -66.0
 offset_bottom = -34.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 5
 
 [node name="Eyebrow" type="Label" parent="Card/Content"]
 layout_mode = 2
@@ -265,10 +265,10 @@ horizontal_alignment = 1
 
 [node name="ShopButton" type="Button" parent="Card/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 focus_neighbor_top = NodePath("../ChallengeButton")
-focus_neighbor_bottom = NodePath("../SettingsButton")
+focus_neighbor_bottom = NodePath("../CodexButton")
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.58, 0.94, 1, 1)
 theme_override_colors/font_hover_color = Color(0.86, 1, 1, 1)
@@ -279,11 +279,27 @@ theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
 theme_override_styles/focus = SubResource("StyleBox_arena_hover")
 text = "武器商店"
 
-[node name="SettingsButton" type="Button" parent="Card/Content"]
+[node name="CodexButton" type="Button" parent="Card/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 focus_neighbor_top = NodePath("../ShopButton")
+focus_neighbor_bottom = NodePath("../SettingsButton")
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94, 0.72, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_normal")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_normal")
+text = "人物图鉴"
+
+[node name="SettingsButton" type="Button" parent="Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+focus_neighbor_top = NodePath("../CodexButton")
 focus_neighbor_bottom = NodePath("../ExitButton")
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.72, 0.8, 0.9, 1)
@@ -715,6 +731,7 @@ mouse_filter = 0
 [connection signal="pressed" from="Card/Content/ArenaButton" to="." method="_on_arena_button_pressed"]
 [connection signal="pressed" from="Card/Content/ChallengeButton" to="." method="_on_challenge_button_pressed"]
 [connection signal="pressed" from="Card/Content/ShopButton" to="." method="_on_shop_button_pressed"]
+[connection signal="pressed" from="Card/Content/CodexButton" to="." method="_on_codex_button_pressed"]
 [connection signal="pressed" from="Card/Content/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="Card/Content/ExitButton" to="." method="_on_exit_button_pressed"]
 [connection signal="pressed" from="SettingsOverlay/Card/Content/LanguageButtons/ChineseButton" to="." method="_on_chinese_button_pressed"]

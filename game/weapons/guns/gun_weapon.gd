@@ -17,17 +17,22 @@ var aim_direction := Vector2.RIGHT
 var shot_animation_remaining := 0.0
 var shot_animation_duration := 0.36
 var projectile_texture_override: Texture2D
+var projectile_hframes_override := 1
+var projectile_animation_fps_override := 0.0
 var projectile_visible := true
 var projectile_pierces_enemies := false
 var projectile_reflectable := true
+var projectile_damage_type: StringName = &"ballistic"
 var projectile_instant_distance := 0.0
 var projectile_spawn_offset_override := Vector2.INF
 var use_laser_sound := false
 var fire_sound_override: AudioStream
+var finish_fire_sound_before_retrigger := false
 var fire_audio: AudioStreamPlayer2D
 static var _shared_laser_sound: AudioStreamWAV
 static var _prewarmed_sounds: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+var _fire_generation := 0
 
 func setup(owner_combatant: Combatant) -> void:
 	super.setup(owner_combatant)
@@ -37,6 +42,7 @@ func setup(owner_combatant: Combatant) -> void:
 	fire_audio.max_distance = 2600.0
 	fire_audio.attenuation = 0.45
 	fire_audio.panning_strength = 0.35
+	fire_audio.bus = &"Master"
 	# Three voices are enough for the fastest weapon while preventing a long
 	# burst from leaving many decoders/mix voices alive at once.
 	fire_audio.max_polyphony = 3
@@ -58,11 +64,15 @@ func prewarm_fire_sound(sound_override: AudioStream = null) -> void:
 	fire_audio.stream = sound
 	fire_audio.volume_db = -80.0
 	fire_audio.play()
+	var prewarm_generation := _fire_generation
 	var timer := get_tree().create_timer(0.08, true, false, true)
-	timer.timeout.connect(_finish_sound_prewarm.bind(sound))
+	timer.timeout.connect(_finish_sound_prewarm.bind(sound, prewarm_generation))
 
-func _finish_sound_prewarm(sound: AudioStream) -> void:
-	if fire_audio != null and fire_audio.stream == sound:
+func _finish_sound_prewarm(sound: AudioStream, prewarm_generation: int) -> void:
+	# A real shot may start before the silent prewarm timer expires. Never let
+	# that stale timer stop the live gunshot.
+	if fire_audio != null and fire_audio.stream == sound \
+			and _fire_generation == prewarm_generation:
 		fire_audio.stop()
 
 func request_primary_attack(aim_direction := Vector2.ZERO) -> bool:
@@ -111,10 +121,16 @@ func _play_fire_sound() -> void:
 		else (fire_sound_override if fire_sound_override != null else gun_data.fire_sound)
 	if shot_sound == null:
 		return
+	if finish_fire_sound_before_retrigger \
+			and fire_audio.playing \
+			and fire_audio.stream == shot_sound \
+			and fire_audio.volume_db > -70.0:
+		return
 	fire_audio.stream = shot_sound
 	fire_audio.volume_db = gun_data.fire_volume_db
 	var variation := gun_data.fire_pitch_variation
 	fire_audio.pitch_scale = _rng.randf_range(1.0 - variation, 1.0 + variation)
+	_fire_generation += 1
 	fire_audio.play()
 
 static func get_laser_fire_sound() -> AudioStreamWAV:
@@ -238,10 +254,16 @@ func _spawn_bullet(shot_direction: Vector2) -> void:
 		projectile_texture = appearance.get_projectile_texture()
 	if projectile_texture == null:
 		projectile_texture = gun_data.projectile_texture
-	bullet.set_visual(projectile_texture, gun_data.projectile_visual_scale)
+	bullet.set_visual(
+		projectile_texture,
+		gun_data.projectile_visual_scale,
+		projectile_hframes_override,
+		projectile_animation_fps_override
+	)
 	bullet.visible = projectile_visible
 	bullet.pierces_enemies = projectile_pierces_enemies
 	bullet.reflectable = projectile_reflectable
+	bullet.damage_type = projectile_damage_type
 	bullet.instant_travel_distance = projectile_instant_distance
 	if projectile_spawn_offset_override.is_finite():
 		var facing_offset := projectile_spawn_offset_override

@@ -29,6 +29,7 @@ func _run() -> void:
 	assert(menu.exit_button.text == "EXIT GAME")
 	menu._on_challenge_button_pressed()
 	assert(menu.challenge_map_overlay.visible)
+	assert(menu.challenge_map_controls.text == game_settings.text("challenge_map_controls"))
 	assert(menu.industrial_map_button.text.begins_with("EXPANDED INDUSTRIAL ZONE"))
 	assert(menu.chinese_map_button.text.begins_with("CHINESE STREET NIGHT"))
 	menu._close_challenge_map_selection()

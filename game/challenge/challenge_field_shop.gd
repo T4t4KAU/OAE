@@ -5,6 +5,7 @@ const MEDKIT_TEXTURE := preload("res://assets/user_provided/consumables/cyberpun
 const RIFLE_SUPPORT_TEXTURE := preload("res://assets/craftpix/cyberpunk_characters/punk/Punk_idle.png")
 const SAMURAI_SUPPORT_TEXTURE := preload("res://assets/library/humans/chinese_street/2/Idle.png")
 const CANNONEER_SUPPORT_TEXTURE := preload("res://assets/library/humans/chinese_street_bosses/2/Idle.png")
+const SINGER_SUPPORT_TEXTURE := preload("res://assets/library/humans/chinese_street_bosses/3/Idle.png")
 
 var challenge: ChallengeMatch
 var game_settings
@@ -23,10 +24,12 @@ var health_label: Label
 var support_button: Button
 var samurai_button: Button
 var cannoneer_button: Button
+var singer_button: Button
 var support_count_label: Label
 var status_label: Label
 var close_button: Button
 var _refresh_pending := false
+var _weapon_buttons: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -171,26 +174,33 @@ func _build_ui() -> void:
 	support_row.add_theme_constant_override("separation", 14)
 	content.add_child(support_row)
 	support_button = Button.new()
-	support_button.custom_minimum_size = Vector2(195, 48)
+	support_button.custom_minimum_size = Vector2(142, 48)
 	support_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	support_button.add_theme_font_size_override("font_size", 13)
 	_configure_button_icon(support_button, _first_frame_icon(RIFLE_SUPPORT_TEXTURE), 38)
 	support_button.pressed.connect(_on_support_pressed.bind("rifle"))
 	support_row.add_child(support_button)
 	samurai_button = Button.new()
-	samurai_button.custom_minimum_size = Vector2(195, 48)
+	samurai_button.custom_minimum_size = Vector2(142, 48)
 	samurai_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	samurai_button.add_theme_font_size_override("font_size", 13)
 	_configure_button_icon(samurai_button, _first_frame_icon(SAMURAI_SUPPORT_TEXTURE), 38)
 	samurai_button.pressed.connect(_on_support_pressed.bind("samurai"))
 	support_row.add_child(samurai_button)
 	cannoneer_button = Button.new()
-	cannoneer_button.custom_minimum_size = Vector2(205, 48)
+	cannoneer_button.custom_minimum_size = Vector2(150, 48)
 	cannoneer_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	cannoneer_button.add_theme_font_size_override("font_size", 13)
 	_configure_button_icon(cannoneer_button, _first_frame_icon(CANNONEER_SUPPORT_TEXTURE, 72), 38)
 	cannoneer_button.pressed.connect(_on_support_pressed.bind("cannoneer"))
 	support_row.add_child(cannoneer_button)
+	singer_button = Button.new()
+	singer_button.custom_minimum_size = Vector2(142, 48)
+	singer_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	singer_button.add_theme_font_size_override("font_size", 13)
+	_configure_button_icon(singer_button, _first_frame_icon(SINGER_SUPPORT_TEXTURE, 72), 38)
+	singer_button.pressed.connect(_on_support_pressed.bind("singer"))
+	support_row.add_child(singer_button)
 	support_count_label = Label.new()
 	support_count_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	support_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -236,21 +246,23 @@ func _refresh() -> void:
 	balance_label.text = game_settings.text("field_shop_balance") % player_profile.credits
 	equipped_label.text = game_settings.text("field_shop_equipped") % challenge.get_equipped_shop_weapon_name()
 	character_stats_label.text = _get_character_stats_text()
-	for child in weapon_grid.get_children():
-		weapon_grid.remove_child(child)
-		child.queue_free()
 	for weapon_variant in player_profile.get_catalog():
 		var weapon: Dictionary = weapon_variant
 		var weapon_id := str(weapon.id)
 		var weapon_name: String = player_profile.get_weapon_name(weapon, game_settings.language)
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(238, 74)
-		button.expand_icon = true
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_constant_override("icon_max_width", 42)
-		button.add_theme_font_size_override("font_size", 13)
-		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.icon = load(str(weapon.icon_path)) as Texture2D
+		var button := _weapon_buttons.get(weapon_id) as Button
+		if button == null:
+			button = Button.new()
+			button.custom_minimum_size = Vector2(238, 74)
+			button.expand_icon = true
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("icon_max_width", 42)
+			button.add_theme_font_size_override("font_size", 13)
+			button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			button.icon = load(str(weapon.icon_path)) as Texture2D
+			button.pressed.connect(_on_weapon_pressed.bind(weapon_id))
+			_weapon_buttons[weapon_id] = button
+			weapon_grid.add_child(button)
 		var power: int = player_profile.get_weapon_power(weapon_id)
 		if challenge.is_shop_weapon_equipped(weapon_id):
 			button.text = game_settings.text("field_shop_active") % [weapon_name, power]
@@ -260,8 +272,6 @@ func _refresh() -> void:
 		else:
 			button.text = game_settings.text("field_shop_buy") % [weapon_name, int(weapon.price)]
 		button.tooltip_text = player_profile.get_weapon_tooltip(weapon, game_settings.language)
-		button.pressed.connect(_on_weapon_pressed.bind(weapon_id))
-		weapon_grid.add_child(button)
 	var ally_count: int = challenge.get_active_support_count()
 	var current_health := int(round(challenge.player.health.current_health))
 	var maximum_health := int(round(challenge.player.health.max_health))
@@ -277,12 +287,15 @@ func _refresh() -> void:
 	support_button.text = game_settings.text("field_shop_support_rifle") % challenge.SUPPORT_RIFLE_COST
 	samurai_button.text = game_settings.text("field_shop_support_samurai") % challenge.SUPPORT_SAMURAI_COST
 	cannoneer_button.text = game_settings.text("field_shop_support_cannoneer") % challenge.SUPPORT_CANNONEER_COST
+	singer_button.text = game_settings.text("field_shop_support_singer") % challenge.SUPPORT_SINGER_COST
 	support_button.tooltip_text = game_settings.text("field_shop_support_rifle_tip")
 	samurai_button.tooltip_text = game_settings.text("field_shop_support_samurai_tip")
 	cannoneer_button.tooltip_text = game_settings.text("field_shop_support_cannoneer_tip")
+	singer_button.tooltip_text = game_settings.text("field_shop_support_singer_tip")
 	support_button.disabled = support_full
 	samurai_button.disabled = support_full
 	cannoneer_button.disabled = support_full
+	singer_button.disabled = support_full
 	support_count_label.text = game_settings.text("field_shop_support_count") % [ally_count, challenge.MAX_SUPPORT_ALLIES]
 	_refresh_pending = false
 

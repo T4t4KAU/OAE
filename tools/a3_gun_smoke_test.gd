@@ -75,6 +75,11 @@ func _run() -> void:
 	if attacker.velocity.x > -attacker.gun_weapon.gun_data.recoil_impulse * 0.9:
 		_fail("Shot did not apply configured physical recoil")
 		return
+	await physics_frame
+	var attacker_visual := attacker.get_node("Visual") as CombatantVisual
+	if attacker_visual.current_animation != &"gun_idle":
+		_fail("Gun recoil incorrectly switched the player into the running pose")
+		return
 	if attacker.gun_weapon.request_primary_attack(Vector2.RIGHT):
 		_fail("Pistol ignored its fire interval")
 		return
@@ -87,11 +92,12 @@ func _run() -> void:
 			get_nodes_in_group("projectiles").size(),
 		])
 		return
-	if victim.feedback.impact_audio.stream == null \
-			or not victim.feedback.impact_audio.stream.resource_path.ends_with("Sword Impact 07.wav") \
-			or not victim.feedback.impact_audio.playing \
-			or not is_equal_approx(victim.feedback.impact_audio.volume_db, 0.0):
-		_fail("Ballistic hit did not play the audible bullet-impact feedback")
+	var player_hit_audio := victim.feedback.get_last_impact_audio_player() as AudioStreamPlayer
+	if player_hit_audio.stream == null \
+			or not player_hit_audio.stream.resource_path.ends_with("player_bullet_impact.wav") \
+			or not player_hit_audio.playing \
+			or not is_equal_approx(player_hit_audio.volume_db, 7.0):
+		_fail("Player bullet hit did not play the requested strike (6).mp3 feedback")
 		return
 	if attacker.gun_weapon.magazine_ammo != attacker.gun_weapon.gun_data.magazine_size - 1:
 		_fail("Successful shot did not consume exactly one round")

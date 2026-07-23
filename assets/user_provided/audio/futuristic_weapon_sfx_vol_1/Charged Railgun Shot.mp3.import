@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://do3ohlen1o3jj"
+path="res://.godot/imported/Charged Railgun Shot.mp3-afbb8ddfa52dff4247ca6081da6620e1.mp3str"
+
+[deps]
+
+source_file="res://assets/user_provided/audio/futuristic_weapon_sfx_vol_1/Charged Railgun Shot.mp3"
+dest_files=["res://.godot/imported/Charged Railgun Shot.mp3-afbb8ddfa52dff4247ca6081da6620e1.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

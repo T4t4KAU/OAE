@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bstl6pafoean8"
+path="res://.godot/imported/Futuristic_laser_rif_ (2).mp3-8e7242ba93454143cd8e1b9972cd8f30.mp3str"
+
+[deps]
+
+source_file="res://assets/user_provided/audio/futuristic_weapon_sfx_vol_1/Futuristic_laser_rif_ (2).mp3"
+dest_files=["res://.godot/imported/Futuristic_laser_rif_ (2).mp3-8e7242ba93454143cd8e1b9972cd8f30.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

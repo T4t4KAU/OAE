@@ -32,21 +32,23 @@ func _run() -> void:
 	samurai.feedback.play_dragon_draw()
 	for _frame in 12:
 		await process_frame
+	var action_player = samurai.feedback.get_action_audio_player()
 	print("action playing=%s position=%.2f length=%.2f volume=%.1f stream=%s" % [
-		samurai.feedback.action_audio.playing,
-		samurai.feedback.action_audio.get_playback_position(),
-		samurai.feedback.action_audio.stream.get_length(),
-		samurai.feedback.action_audio.volume_db,
-		samurai.feedback.action_audio.stream.resource_path,
+		action_player.playing,
+		action_player.get_playback_position(),
+		action_player.stream.get_length(),
+		action_player.volume_db,
+		action_player.stream.resource_path,
 	])
 	samurai.feedback.play_damage(challenge.player)
 	for _frame in 6:
 		await process_frame
+	var impact_player = samurai.feedback.get_last_impact_audio_player()
 	print("impact playing=%s position=%.2f length=%.2f volume=%.1f stream=%s" % [
-		samurai.feedback.impact_audio.playing,
-		samurai.feedback.impact_audio.get_playback_position(),
-		samurai.feedback.impact_audio.stream.get_length(),
-		samurai.feedback.impact_audio.volume_db,
-		samurai.feedback.impact_audio.stream.resource_path,
+		impact_player.playing,
+		impact_player.get_playback_position(),
+		impact_player.stream.get_length(),
+		impact_player.volume_db,
+		impact_player.stream.resource_path,
 	])
 	quit()

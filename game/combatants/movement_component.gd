@@ -30,7 +30,10 @@ func apply(combatant: CharacterBody2D, command: CombatCommand, delta: float) -> 
 	_dash_remaining = maxf(0.0, _dash_remaining - delta)
 	var fighter := combatant as Combatant
 	if fighter != null and fighter.flight_enabled:
-		_apply_flight(fighter, command, delta)
+		if fighter.hover_flight_enabled:
+			_apply_hover_flight(fighter, command, delta)
+		else:
+			_apply_flight(fighter, command, delta)
 		return
 	if command.dash_pressed and _dash_cooldown_remaining <= 0.0:
 		_dash_direction = signf(command.move_axis) if not is_zero_approx(command.move_axis) \
@@ -84,6 +87,43 @@ func _apply_flight(combatant: Combatant, command: CombatCommand, delta: float) -
 	desired *= combatant.flight_speed
 	combatant.velocity = combatant.velocity.move_toward(
 		desired,
+		combatant.flight_acceleration * delta
+	)
+	combatant.move_and_slide()
+
+func _apply_hover_flight(combatant: Combatant, command: CombatCommand, delta: float) -> void:
+	# Support-only hover locomotion. Jump/up raises the actor, releasing it holds
+	# the current altitude, and down descends slowly instead of restoring gravity.
+	cancel_jump_charge()
+	_dash_remaining = 0.0
+	if command.drop_through_pressed and _is_standing_on_one_way_platform(combatant):
+		# Hover supports do not pass through the normal grounded branch above.
+		# Nudge them beyond the map's 10 px one-way margin so a target below a
+		# roof remains reachable instead of leaving the singer perched forever.
+		combatant.position.y += 12.0
+	var vertical_axis := command.vertical_move_axis
+	if command.jump_held:
+		vertical_axis = -1.0
+	elif command.drop_through_pressed and is_zero_approx(vertical_axis):
+		# Keyboard-controlled hover actors use the drop action itself as their
+		# descent input. AI supports already provide a proportional vertical
+		# axis, which must stay intact near the target or they overshoot the
+		# narrow heal lock on every pass.
+		vertical_axis = 1.0
+	var desired_x := command.move_axis * combatant.flight_speed
+	var desired_y := 0.0
+	if vertical_axis < 0.0:
+		desired_y = vertical_axis * combatant.flight_speed
+	elif vertical_axis > 0.0:
+		desired_y = vertical_axis * combatant.flight_descent_speed
+	combatant.velocity.x = move_toward(
+		combatant.velocity.x,
+		desired_x,
+		combatant.flight_acceleration * delta
+	)
+	combatant.velocity.y = move_toward(
+		combatant.velocity.y,
+		desired_y,
 		combatant.flight_acceleration * delta
 	)
 	combatant.move_and_slide()

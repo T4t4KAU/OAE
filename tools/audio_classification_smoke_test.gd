@@ -102,34 +102,62 @@ func _run() -> void:
 		1.0
 	)
 	enemy.global_position = challenge.player.global_position + Vector2(180.0, 0.0)
+	enemy.feedback.get_action_audio_player().stop()
 	enemy.feedback.play_melee_swing()
 	await process_frame
 	await process_frame
-	_check_player(
-		enemy.feedback.get_action_audio_player(),
-		"unarmed robot melee",
-		"res://assets/audio/strikes/library/WAV/strike (20).wav",
-		0.0
-	)
+	if enemy.feedback.get_action_audio_player().playing:
+		_fail("unarmed robot swing produced an impact sound without a hit")
 	if enemy.feedback.uses_blade_melee_audio():
 		_fail("unarmed robot was incorrectly classified as a blade user")
 	if enemy.melee_weapon.get_hit_damage_type() != &"physical":
 		_fail("unarmed robot melee was incorrectly classified as sword damage")
+	var samurai_impact_count: int = enemy.feedback.impact_sound_play_count
+	enemy.feedback.play_damage(samurai, &"melee")
+	await process_frame
+	if enemy.feedback.impact_sound_play_count != samurai_impact_count:
+		_fail("samurai normal swing layered an extra per-target sword impact")
 	await _check_impact(
 		enemy.feedback,
 		challenge.player,
 		&"physical",
-		"player strike against robot",
-		"res://assets/audio/strikes/library/MP3/strike (6).mp3",
-		1.0
+		"player melee strike against robot",
+		"res://assets/audio/strikes/player_bullet_impact.wav",
+		7.0
 	)
+	await _check_impact(
+		enemy.feedback,
+		challenge.player,
+		&"ballistic",
+		"player bullet strike against robot",
+		"res://assets/audio/strikes/player_bullet_impact.wav",
+		7.0
+	)
+	var rapid_hit_count_before := enemy.feedback.impact_sound_play_count
+	for _hit_index in 60:
+		enemy.feedback.play_damage(challenge.player, &"ballistic")
+		await process_frame
+	if enemy.feedback.impact_sound_play_count != rapid_hit_count_before + 60:
+		_fail("rapid player bullet impacts were throttled or dropped")
+	_check_player(
+		enemy.feedback.get_last_impact_audio_player(),
+		"sixtieth consecutive player bullet strike",
+		"res://assets/audio/strikes/player_bullet_impact.wav",
+		7.0
+	)
+	var short_player_impact := enemy.feedback.get_last_impact_audio_player().stream as AudioStreamWAV
+	if short_player_impact == null or short_player_impact.get_length() > 0.45:
+		_fail("player bullet impact was not trimmed to one short hit")
 	await _check_action(
 		enemy.feedback,
 		&"play_enemy_energy_attack",
-		"enemy energy attack",
-		"res://assets/audio/guns/boss_big_gun.ogg",
-		-4.0
-	)
+			"enemy energy attack",
+			"res://assets/user_provided/audio/futuristic_weapon_sfx_vol_1/Advanced_alien_energ_.wav",
+			-1.0
+		)
+	var softened_laser_player := enemy.feedback.get_action_audio_player()
+	if softened_laser_player.pitch_scale < 0.76 or softened_laser_player.pitch_scale > 0.82:
+		_fail("enemy energy attack pitch was not softened")
 	enemy.feedback.action_audio.stop()
 	var active_camera := enemy.get_viewport().get_camera_2d()
 	if active_camera != null:
@@ -224,7 +252,7 @@ func _check_impact(
 	feedback.play_damage(source, damage_type)
 	await process_frame
 	await process_frame
-	_check_player(feedback.impact_audio, label, expected_path, expected_volume_db)
+	_check_player(feedback.get_last_impact_audio_player(), label, expected_path, expected_volume_db)
 	await _let_audio_throttle_expire()
 
 

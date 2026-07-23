@@ -154,7 +154,11 @@ func _start_combo_step() -> void:
 	_hit_targets.clear()
 	_set_attack_state(AttackState.WINDUP, data.windup_duration)
 	if wielder.feedback != null:
-		wielder.feedback.play_melee_swing()
+		if wielder.enemy_visual_profile == "seaport_6":
+			# This quadruped attacks with its metal body rather than a blade.
+			wielder.feedback.play_robot_body_strike()
+		else:
+			wielder.feedback.play_melee_swing()
 	attack_started.emit()
 
 func _start_counter_attack() -> void:

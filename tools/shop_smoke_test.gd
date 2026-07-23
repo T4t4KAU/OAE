@@ -11,6 +11,10 @@ func _run() -> void:
 	var original_language: String = settings.language
 	var original_credits: int = profile.credits
 	var original_levels: Dictionary = profile.weapon_levels.duplicate(true)
+	var original_persistence: bool = profile.persistence_enabled
+	var original_save_pending: bool = profile._save_pending
+	profile.persistence_enabled = false
+	profile._save_pending = false
 	assert(not profile.persistence_enabled)
 	settings.set_language(settings.LANGUAGE_ZH, false)
 	profile.credits = 2000
@@ -54,6 +58,8 @@ func _run() -> void:
 
 	profile.credits = original_credits
 	profile.weapon_levels = original_levels
+	profile._save_pending = original_save_pending
+	profile.persistence_enabled = original_persistence
 	settings.set_language(original_language, false)
 	print("Shop smoke test passed: catalog, bilingual UI, purchase, upgrade, balance, and back navigation.")
 	quit()

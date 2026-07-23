@@ -111,6 +111,15 @@ func get_command(combatant: Combatant) -> CombatCommand:
 			command.move_axis = signf(offset.x)
 		elif current_attack == AttackMode.ENERGY_SHOT and _event_index == 0 and _elapsed >= 0.34:
 			combatant.primary_gun.gun_data.base_damage = 65.0
+			combatant.feedback.play_enemy_energy_attack(false)
+			# The authored muzzle sits well above the character-body origin.
+			# Re-aim from that actual muzzle or a horizontal body-to-body vector
+			# sends the shot over a same-floor target's hurtbox.
+			if _target != null and is_instance_valid(_target):
+				var muzzle := combatant.primary_gun.appearance.get_muzzle_global_position()
+				var muzzle_to_target := _target.global_position - muzzle
+				if not muzzle_to_target.is_zero_approx():
+					command.aim_direction = muzzle_to_target.normalized()
 			command.primary_attack_pressed = true
 			_event_index = 1
 		return command
@@ -196,6 +205,10 @@ func _begin_attack(mode: AttackMode) -> void:
 	_combatant.set_meta("boss_attack_animation", ATTACK_ANIMATIONS[mode])
 	if mode == AttackMode.SCREEN_LASER:
 		_screen_laser_cooldown_remaining = SCREEN_LASER_COOLDOWN
+		# Start the two-second beam report with the visible charge/beam, not at
+		# the late damage frame. CombatFeedback routes this to its own voice so
+		# melee, explosions and global action throttling cannot steal it.
+		_combatant.feedback.play_enemy_energy_attack(_empowered_laser_active)
 
 func _end_attack() -> void:
 	current_attack = AttackMode.NONE
@@ -211,25 +224,24 @@ func _resolve_timed_events() -> void:
 	match current_attack:
 		AttackMode.CHAINSAW:
 			if _event_index == 0 and _elapsed >= 0.34:
-				_combatant.feedback.play_enemy_attack_heavy()
+				_combatant.feedback.play_crimson_warrior_melee()
 				_damage_targets(45.0, 135.0, 85.0, Vector2(330.0, -90.0))
 				_event_index = 1
 		AttackMode.RUSH:
 			if _event_index < RUSH_HIT_TIMES.size() \
 					and _elapsed >= RUSH_HIT_TIMES[_event_index]:
 				if _event_index == 0:
-					_combatant.feedback.play_enemy_attack_light()
+					_combatant.feedback.play_crimson_warrior_melee()
 				_damage_targets(24.0, 105.0, 70.0, Vector2(35.0, -15.0))
 				_event_index += 1
 		AttackMode.SCREEN_LASER:
 			if _event_index == 0 and _elapsed >= 0.82:
-				_combatant.feedback.play_enemy_energy_attack()
 				var laser_damage := 140.0 if _empowered_laser_active else 100.0
 				_damage_targets(laser_damage, 2400.0, 82.0, Vector2(520.0, -90.0))
 				_event_index = 1
 		AttackMode.SPECIAL:
 			if _event_index == 0 and _elapsed >= 0.46:
-				_combatant.feedback.play_enemy_attack_heavy()
+				_combatant.feedback.play_crimson_warrior_melee()
 				_damage_targets(80.0, 220.0, 220.0, Vector2(520.0, -180.0))
 				_event_index = 1
 
@@ -240,7 +252,8 @@ func _damage_targets(
 		knockback: Vector2,
 		damage_type: StringName = &"physical",
 		both_sides := false
-	) -> void:
+	) -> float:
+	var damage_dealt := 0.0
 	var laser_block_distance := _get_laser_block_distance(horizontal_range, vertical_range) \
 		if current_attack == AttackMode.SCREEN_LASER else INF
 	for candidate in Combatant.get_active_roster():
@@ -269,6 +282,8 @@ func _damage_targets(
 		info.damage_type = &"laser" if current_attack == AttackMode.SCREEN_LASER else damage_type
 		if target.receive_damage(info):
 			last_damage_dealt += damage
+			damage_dealt += damage
+	return damage_dealt
 
 func _get_laser_block_distance(horizontal_range: float, vertical_range: float) -> float:
 	var nearest := INF
@@ -276,7 +291,7 @@ func _get_laser_block_distance(horizontal_range: float, vertical_range: float) -
 		if target == _combatant or not target.is_alive \
 				or target.team_id == _combatant.team_id \
 				or target.enemy_visual_profile != "chinese_2" \
-				or not target.is_blocking_attack_from(_combatant):
+				or not target.is_blocking_ranged_attack_from(_combatant):
 			continue
 		var offset := target.global_position - _combatant.global_position
 		if absf(offset.x) > horizontal_range or absf(offset.y) > vertical_range \

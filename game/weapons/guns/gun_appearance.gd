@@ -80,6 +80,16 @@ func setup(owner_weapon: GunWeapon, owner_combatant: Combatant) -> void:
 	combatant_visual = combatant.get_node_or_null("Visual") as CombatantVisual
 	_base_position = position
 	_variant = posmod(combatant.visual_variant, CHARACTER_FOLDERS.size())
+	# Enemy sprite sheets already contain the complete arm and weapon. They only
+	# need this node as a muzzle transform; skip thirteen hidden texture loads
+	# for every enemy gun instance.
+	if not combatant.enemy_visual_profile.is_empty():
+		visible = false
+		set_process(false)
+		current_pose = 3
+		_last_pose = 3
+		_last_facing_sign = combatant.facing
+		return
 	_straight_texture = load(_get_profile_asset_path("gun_straight.png")) as Texture2D
 	_diagonal_texture = load(_get_profile_asset_path("gun_diagonal.png")) as Texture2D
 	_projectile_texture = load(_get_profile_asset_path("bullet.png")) as Texture2D
@@ -102,13 +112,6 @@ func setup(owner_weapon: GunWeapon, owner_combatant: Combatant) -> void:
 	hand_sprite.position = _get_hand_canvas_offset()
 	hand_sprite.rotation = 0.0
 	update_aim_pose(true)
-	# Authored enemy sheets already contain their arms and weapons. Their hidden
-	# layered gun node is still used as a muzzle transform, but it never needs a
-	# render-frame callback.
-	if not combatant.enemy_visual_profile.is_empty():
-		visible = false
-		set_process(false)
-
 func apply_scale_multiplier(multiplier: float) -> void:
 	if multiplier <= 0.0:
 		return
@@ -155,6 +158,12 @@ func update_aim_pose(force := false) -> void:
 	canonical_direction = canonical_direction.normalized()
 	var next_pose := _select_pose(canonical_direction)
 	var facing_sign := -1.0 if gun_weapon.aim_direction.x < 0.0 else 1.0
+	if combatant != null and not combatant.enemy_visual_profile.is_empty():
+		current_pose = next_pose
+		_last_pose = next_pose
+		_last_facing_sign = facing_sign
+		scale = Vector2(facing_sign * pixel_scale, pixel_scale)
+		return
 	if not force and next_pose == _last_pose and facing_sign == _last_facing_sign:
 		return
 	current_pose = next_pose

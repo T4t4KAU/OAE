@@ -8,6 +8,7 @@ var source_actor: Combatant
 var direction := Vector2.RIGHT
 var speed := 900.0
 var damage := 16.0
+var damage_type: StringName = &"ballistic"
 var lifetime := 2.0
 var knockback := 150.0
 var stagger := 0.08
@@ -20,13 +21,16 @@ var _team_exclusions: Array[RID] = []
 var _frame_exclusions: Array[RID] = []
 var _ray_query := PhysicsRayQueryParameters2D.new()
 var _trail_sprites: Array[Sprite2D] = []
+var _visual_animation_elapsed := 0.0
+var _visual_hframes := 1
+var _visual_animation_fps := 0.0
 
 @onready var visual: Sprite2D = $Visual
 
 func _ready() -> void:
 	add_to_group("projectiles")
 	_register_active()
-	_ray_query.collision_mask = 1 | 4
+	_ray_query.collision_mask = 1 | 4 | ChallengeMap.ENCOUNTER_GATE_LAYER
 	_ray_query.collide_with_areas = true
 	_ray_query.collide_with_bodies = true
 	# Close-range shots can spawn inside an overlapping enemy hurtbox. Treat that
@@ -53,6 +57,7 @@ func deactivate_for_pool() -> void:
 	instant_travel_distance = 0.0
 	pierces_enemies = false
 	reflectable = true
+	damage_type = &"ballistic"
 	_hit_targets.clear()
 	_team_exclusions.clear()
 	_frame_exclusions.clear()
@@ -75,18 +80,32 @@ func _finish() -> void:
 	else:
 		queue_free()
 
-func set_visual(projectile_texture: Texture2D, visual_scale: float) -> void:
+func set_visual(
+		projectile_texture: Texture2D,
+		visual_scale: float,
+		horizontal_frames := 1,
+		animation_fps := 0.0
+	) -> void:
 	if visual == null:
 		visual = get_node_or_null("Visual") as Sprite2D
 	if visual == null:
 		return
 	if projectile_texture != null:
 		visual.texture = projectile_texture
+	_visual_hframes = maxi(1, horizontal_frames)
+	_visual_animation_fps = maxf(0.0, animation_fps)
+	_visual_animation_elapsed = 0.0
+	visual.hframes = _visual_hframes
+	visual.vframes = 1
+	visual.frame = 0
 	visual.scale = Vector2.ONE * visual_scale
 	visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for trail_index in _trail_sprites.size():
 		var trail := _trail_sprites[trail_index]
 		trail.texture = visual.texture
+		trail.hframes = _visual_hframes
+		trail.vframes = 1
+		trail.frame = 0
 		trail.scale = visual.scale * (0.88 - trail_index * 0.14)
 
 func configure(
@@ -109,6 +128,7 @@ func _physics_process(delta: float) -> void:
 	if lifetime <= 0.0:
 		_finish()
 		return
+	_update_visual_animation(delta)
 	var start := global_position
 	var instant := instant_travel_distance > 0.0
 	var destination := start + direction * (
@@ -134,14 +154,14 @@ func _physics_process(delta: float) -> void:
 				continue
 			if target != null and target != source_actor:
 				var blocked_piercing_shot := pierces_enemies \
-					and target.is_blocking_attack_from(source_actor)
+					and target.is_blocking_ranged_attack_from(source_actor)
 				if reflectable and target.try_reflect_projectile(source_actor):
 					_reflect_from(target, hit.get("position", global_position))
 					return
 				if not _hit_targets.has(target):
 					_hit_targets[target] = true
 					var info := DamageInfo.create(source_actor, damage, direction * knockback, stagger)
-					info.damage_type = &"ballistic"
+					info.damage_type = damage_type
 					target.receive_damage(info)
 				if pierces_enemies and not blocked_piercing_shot:
 					_frame_exclusions.append((collider as Hurtbox).get_rid())
@@ -150,12 +170,58 @@ func _physics_process(delta: float) -> void:
 					_frame_exclusions.append(target.get_rid())
 					start = hit.get("position", start) + direction * 0.5
 					continue
+		elif collider is Combatant:
+			# A CharacterBody2D and its Hurtbox overlap. Physics ray ordering is
+			# not guaranteed, so a piercing shot can encounter the body before
+			# the Area2D. Treat both as the same target instead of terminating at
+			# the body and leaving every enemy behind it unharmed.
+			var body_target := collider as Combatant
+			if _is_friendly_target(body_target):
+				_frame_exclusions.append(body_target.get_rid())
+				if body_target.hurtbox != null:
+					_frame_exclusions.append(body_target.hurtbox.get_rid())
+				start = hit.get("position", start) + direction * 0.5
+				continue
+			if body_target != source_actor:
+				var blocked_body_shot := pierces_enemies \
+					and body_target.is_blocking_ranged_attack_from(source_actor)
+				if reflectable and body_target.try_reflect_projectile(source_actor):
+					_reflect_from(body_target, hit.get("position", global_position))
+					return
+				if not _hit_targets.has(body_target):
+					_hit_targets[body_target] = true
+					var body_info := DamageInfo.create(
+						source_actor,
+						damage,
+						direction * knockback,
+						stagger
+					)
+					body_info.damage_type = damage_type
+					body_target.receive_damage(body_info)
+				if pierces_enemies and not blocked_body_shot:
+					_frame_exclusions.append(body_target.get_rid())
+					if body_target.hurtbox != null:
+						_frame_exclusions.append(body_target.hurtbox.get_rid())
+					start = hit.get("position", start) + direction * 0.5
+					continue
 		_finish()
 		return
 	if instant:
 		_finish()
 	else:
 		global_position = destination
+
+func _update_visual_animation(delta: float) -> void:
+	if visual == null or _visual_hframes <= 1 or _visual_animation_fps <= 0.0:
+		return
+	_visual_animation_elapsed += delta
+	var next_frame := posmod(
+		floori(_visual_animation_elapsed * _visual_animation_fps),
+		_visual_hframes
+	)
+	visual.frame = next_frame
+	for trail in _trail_sprites:
+		trail.frame = next_frame
 
 func _setup_authored_trail() -> void:
 	# Reuse the supplied projectile sprite itself for a short trail. This keeps

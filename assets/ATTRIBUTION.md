@@ -84,7 +84,7 @@
 - Source: user-provided CraftPix pack `craftpix-net-199956-free-sci-fi-antagonists-pixel-character-pack`
 - License: CraftPix Freebie License (see `craftpix/enemies/antagonist/License.txt` and https://craftpix.net/file-licenses/)
 - Attribution required: No
-- Local use/modifications: Antagonist 2 is the challenge-mode final boss. Its original 96×96 idle, walk, gun attack, hurt and death sheets and bundled projectile are reused directly.
+- Local use/modifications: Antagonist 2 is now a late-wave industrial-zone elite equivalent to the Crimson Walker. Its original 96×96 idle, walk, gun attack, hurt and death sheets and bundled projectile are reused directly; it no longer occupies the final-boss slot.
 - Downloaded by user before integration; integrated: 2026-07-22
 
 ## Free Melee Weapon Pixel Icons for Cyberpunk
@@ -124,11 +124,11 @@
 - Local use/modifications: 100 individual food icons and their overview sheet are retained unchanged under `assets/library/weapons_items/food_icons/`. Thirty farm PNGs are retained under `assets/library/environments/cyberpunk_farm/`, preserving the pack's modular farm, vertical farm, crops, and decor grouping. The PSD source was not copied into the runtime project.
 - Integrated as unused local non-commercial prototype reserves: 2026-07-22
 
-## User-provided Black Soldier Version Four
+## User-provided Black Soldier Version Four / 毁灭战士
 
 - Source: local folder `/home/hwx/Downloads/297bde355cf84740 (2)/Free Assets Soldier Version Four`.
 - Author/license: No author, license, or readme was present beside the two PNG files. Confirm the original source and redistribution terms before publishing a build or source repository.
-- Local use/modifications: `Black_Soldier.png` and `Black_Soldier_Respaw.png` were copied without pixel edits into `assets/user_provided/characters/black_soldier_v4/`; the latter filename was normalized to `Black_Soldier_Respawn.png`. They are reserved as the complete animation source for the future selectable “Black Soldier V4” character.
+- Local use/modifications: `Black_Soldier.png` and `Black_Soldier_Respaw.png` were copied without pixel edits into `assets/user_provided/characters/black_soldier_v4/`; the latter filename was normalized to `Black_Soldier_Respawn.png`. They are reserved as the complete animation source for the future selectable character “毁灭战士 / Doom Warrior”. The original asset filenames remain unchanged.
 - Integrated for local non-commercial prototype use: 2026-07-22
 
 ## User-provided STRIKES Sound Pack
@@ -150,6 +150,34 @@
 - Source: local folder `/home/hwx/Downloads/ゲーム制作や配信に使えるBGM集Vol.2/ゲーム制作や配信に使えるBGM集Vol.2/mp3`.
 - Author/license: No author, license, or readme was visible beside the supplied MP3 files. Confirm the original source and redistribution terms before publishing a build or source repository.
 - Local use/modifications: All 10 original tracks are retained under `assets/audio/bgm/volume_2/`. Challenge mode loops normalized copies of `サイバーダンジョン２.mp3` for ordinary rooms and `ボス戦.mp3` for the final boss, with a runtime fade transition.
+- Integrated for local non-commercial prototype use: 2026-07-23
+
+## User-provided Battle Mecha Sprite Pack
+
+- Source: local folder `/home/hwx/Downloads/aec63da23eba51a2/battle-mecha-sprites-pixel-art-pack`.
+- Author/license: No author, license, readme, or source URL was visible beside the supplied files. Confirm the original source and redistribution terms before publishing a build or source repository.
+- Local use/modifications: All 29 PNG sheets for three 96×96 battle mechs are preserved under `assets/library/robots_mechs/battle_mecha/`; the three original PSD files are retained under `assets/user_provided/characters/battle_mecha/source_psd/`. Mech 1 (“Marauder” / “掠夺者”) is the industrial-zone final boss and directly uses its authored idle, walk, walk-fire, fire, Fly_up/Fly_down, hurt, death, and six-frame Special1 projectile sheets. Its runtime presentation is one third of the former 5× size, with 8,900 health, 20-damage automatic projectiles, the imported 15-round AK burst, no super armor, and a flight envelope slower than Hover Singer. Mechs 2 and 3 remain unused codex reserves.
+- Integrated for local non-commercial prototype use: 2026-07-23
+
+## User-provided Lasers Bullets #1 [66] v2.5
+
+- Source: local folder `/home/hwx/Downloads/ff1d83fc22446da8/Sprites - Lasers Bullets #1 [66]v2.5`.
+- Author/license: No author, license, readme, or source URL was present beside the supplied PNG files. Confirm the original source and redistribution terms before publishing a build or source repository.
+- Local use/modifications: All 66 original numbered PNG files are preserved unchanged under `assets/user_provided/vfx/laser_bullets_pack_66/Laser Sprites/`. Number 07 is rendered at 10% scale as Hover Singer's compact cyan horizontal projectile; the remaining 65 files are unused reserves.
+- Integrated for local non-commercial prototype use: 2026-07-23
+
+## User-provided Seaport Enemy 6
+
+- Source: project asset reserve `assets/library/robots_mechs/seaport_enemies/6/`, originally supplied in the user's seaport enemy pack.
+- Author/license: No author or license file is retained beside this extracted unit. Confirm the original source and redistribution terms before publishing a build or source repository.
+- Local use/modifications: The original 48×48 Idle, Run, Attack, Hurt, and Death strips are used unchanged for the industrial-zone blue quadruped. Its six-frame body strike deals physical damage and uses the existing mechanical strike sound rather than a sword cue.
+- Integrated for local non-commercial prototype use: 2026-07-23
+
+## User-provided Cyberpunk Police Patrol
+
+- Source: project asset reserve `assets/library/robots_mechs/cyberpunk_police/4 Patrol/`, supplied by the user from the cyberpunk police character pack.
+- Author/license: The user confirmed the referenced web asset was free to use for this prototype; re-check its current redistribution terms before publishing project source.
+- Local use/modifications: The original 48×48 Idle, Walk, Attack, Hurt, and Death strips are used unchanged for the industrial-zone blue laser Patrol. Its four-frame authored laser attack uses a compact yellow projectile and the imported futuristic laser-rifle sound.
 - Integrated for local non-commercial prototype use: 2026-07-23
 
 CraftPix permits use in games but does not permit redistributing the source asset files as a standalone asset pack. Re-check the current license before publishing project source or exporting a release.

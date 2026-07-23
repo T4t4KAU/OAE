@@ -56,10 +56,53 @@ func _run() -> void:
 	warrior_visual._animation_elapsed = 0.34
 	warrior_visual._update_frame()
 	warrior_visual._update_cannoneer_laser_extension()
-	assert(warrior_visual.laser_extension.visible)
-	assert(warrior_visual.laser_extension.width == 9.0)
+	assert(not warrior_visual.laser_extension.visible)
+	assert(warrior_visual.crimson_laser_effect != null)
+	assert(warrior_visual.crimson_laser_effect.visible)
+	assert(warrior_visual.crimson_laser_effect.texture.resource_path.ends_with(
+		"laser_shot_assets/LaserShot.png"
+	))
+	assert(warrior_visual.crimson_laser_effect.hframes == 7)
+	assert(warrior_visual.crimson_laser_tail != null)
+	assert(warrior_visual.crimson_laser_tail_texture != null)
+	assert(warrior_visual.get_node_or_null("CrimsonUltimateLaserBlendEffect") == null)
+	assert(warrior_visual.CRIMSON_LASER_STARTUP_SEQUENCE == [0, 1, 2])
+	assert(warrior_visual.CRIMSON_LASER_ACTIVE_SEQUENCE == [3, 4, 5, 6])
+	assert(is_equal_approx(warrior_visual.CRIMSON_LASER_STARTUP_FRAME_DURATION, 0.035))
+	assert(is_equal_approx(warrior_visual.CRIMSON_LASER_ACTIVE_FRAME_DURATION, 0.10))
+	# The first three GIF cells appear once for 35 ms each. Cells 3–6 retain
+	# their authored 100 ms cadence and loop without returning to the thin beam.
+	var expected_timeline := [
+		[0.000, 0],
+		[0.036, 1],
+		[0.071, 2],
+		[0.106, 3],
+		[0.206, 4],
+		[0.306, 5],
+		[0.406, 6],
+		[0.506, 3],
+		[0.906, 3],
+	]
+	for timeline_entry in expected_timeline:
+		warrior_visual._animation_elapsed = warrior_visual.CRIMSON_LASER_EFFECT_START_TIME \
+			+ float(timeline_entry[0])
+		warrior_visual._update_crimson_laser_effect(-1.0, -900.0, 11.0, true)
+		assert(warrior_visual.crimson_laser_effect.frame == int(timeline_entry[1]))
+		assert(is_equal_approx(warrior_visual.crimson_laser_effect.scale.x, 1.0))
+		assert(is_equal_approx(warrior_visual.crimson_laser_effect.self_modulate.a, 1.0))
+		assert(not warrior_visual.laser_extension.visible)
+		assert(warrior_visual.crimson_laser_tail.visible)
+		assert(warrior_visual.crimson_laser_tail.scale.x > 200.0)
+		assert(warrior_visual.crimson_laser_tail_texture.gradient.colors[0].a == 0.0)
+		assert(warrior_visual.crimson_laser_tail_texture.gradient.colors[4].r > 0.8)
+	var laser_sound_count := _warrior.feedback.action_sound_play_count
 	_controller._elapsed = 0.82
 	_controller._resolve_timed_events()
+	assert(_warrior.feedback.action_sound_play_count == laser_sound_count)
+	assert(_warrior.feedback.action_audio.stream.resource_path.ends_with(
+		"Futuristic_laser_rif_ (2).wav"
+	))
+	assert(is_equal_approx(_warrior.feedback.action_audio.volume_db, 1.0))
 	assert(is_equal_approx(attacker_health_before - _attacker.health.current_health, 140.0))
 	assert(_controller.last_damage_dealt >= 140.0)
 	assert(_attacker.feedback.last_effect_kind == &"crimson_laser_explosion")
@@ -69,6 +112,19 @@ func _run() -> void:
 	assert(explosion.scale.is_equal_approx(Vector2.ONE * 0.72))
 	assert(_attacker.feedback.impact_audio.stream.resource_path.ends_with("v40_deep_boom.mp3"))
 	assert(_attacker.feedback.impact_audio.playing)
+
+	# A missed melee action still owns one authored sword whoosh. Attack audio
+	# must not depend on whether the damage query happened to find a target.
+	_attacker.global_position = Vector2(-500.0, 400.0)
+	_warrior.facing = 1.0
+	var melee_sound_count := _warrior.feedback.action_sound_play_count
+	_controller.force_attack_for_test(CrimsonWarriorController.AttackMode.CHAINSAW)
+	_controller._elapsed = 0.34
+	_controller._resolve_timed_events()
+	assert(_controller.last_damage_dealt == 0.0)
+	assert(_warrior.feedback.action_sound_play_count == melee_sound_count + 1)
+	assert(_warrior.feedback.action_audio.stream.resource_path.ends_with("sword_whoosh_03.wav"))
+	assert(is_equal_approx(_warrior.feedback.action_audio.volume_db, 5.0))
 
 	# A separate warrior with 100% configured chance proves a random armor entry
 	# also suppresses the triggering hit's knockback without queuing retaliation.

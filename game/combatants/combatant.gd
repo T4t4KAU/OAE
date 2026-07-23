@@ -15,6 +15,7 @@ signal died(combatant: Combatant, final_damage: DamageInfo)
 @export var team_id := -1
 @export var death_height := 790.0
 @export var show_world_health_bar := true
+@export var world_health_bar_y := -39.0
 @export var weapon_switch_duration := 0.28
 @export_range(0, 3) var visual_variant := 0
 @export var enemy_visual_profile := ""
@@ -26,6 +27,8 @@ signal died(combatant: Combatant, final_damage: DamageInfo)
 @export var flight_speed := 190.0
 @export var flight_acceleration := 720.0
 @export var flight_hover_offset := 85.0
+@export var hover_flight_enabled := false
+@export var flight_descent_speed := 90.0
 
 @onready var movement: MovementComponent = $MovementComponent
 @onready var health: HealthComponent = $HealthComponent
@@ -266,6 +269,9 @@ func is_in_hitstun() -> bool:
 	return _hitstun_remaining > 0.0
 
 func _can_block(info: DamageInfo) -> bool:
+	if info.damage_type in [&"ballistic", &"laser", &"energy", &"artillery_laser"] \
+			and is_blocking_ranged_attack_from(info.source_actor):
+		return true
 	return is_blocking_attack_from(info.source_actor)
 
 func _is_melee_attack(info: DamageInfo) -> bool:
@@ -280,6 +286,21 @@ func is_blocking_attack_from(source: Combatant) -> bool:
 		return false
 	var source_offset := source.global_position.x - global_position.x
 	return not is_zero_approx(source_offset) and signf(source_offset) == facing
+
+func is_blocking_ranged_attack_from(source: Combatant) -> bool:
+	if source == null or not is_instance_valid(source) or get_current_weapon() != melee_weapon:
+		return false
+	var source_offset := source.global_position.x - global_position.x
+	if is_zero_approx(source_offset) or signf(source_offset) != facing:
+		return false
+	if melee_weapon.is_blocking():
+		return true
+	# The hired lightsaber samurai's normal two-cut animation carries an active
+	# blade across its front. It can catch bullets and terminate beams during
+	# that complete attack, but it does not turn the attack into a melee guard.
+	return enemy_visual_profile == "chinese_2" \
+		and melee_weapon.is_attacking() \
+		and not melee_weapon.is_counter_attack()
 
 func try_reflect_projectile(projectile_source: Combatant) -> bool:
 	if not reflect_projectiles_while_blocking or projectile_source == null:
@@ -398,5 +419,5 @@ func _draw() -> void:
 	if not is_alive:
 		return
 	if show_world_health_bar:
-		draw_rect(Rect2(-21, -39, 42, 5), Color(0.06, 0.07, 0.09, 0.9), true)
-		draw_rect(Rect2(-20, -38, 40 * health.get_ratio(), 3), Color("64e572"), true)
+		draw_rect(Rect2(-21, world_health_bar_y, 42, 5), Color(0.06, 0.07, 0.09, 0.9), true)
+		draw_rect(Rect2(-20, world_health_bar_y + 1.0, 40 * health.get_ratio(), 3), Color("64e572"), true)

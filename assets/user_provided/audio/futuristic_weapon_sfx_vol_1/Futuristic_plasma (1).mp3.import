@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://rxx21eyddlc0"
+path="res://.godot/imported/Futuristic_plasma (1).mp3-31e681850ecc46d698766386ae1a0390.mp3str"
+
+[deps]
+
+source_file="res://assets/user_provided/audio/futuristic_weapon_sfx_vol_1/Futuristic_plasma (1).mp3"
+dest_files=["res://.godot/imported/Futuristic_plasma (1).mp3-31e681850ecc46d698766386ae1a0390.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
