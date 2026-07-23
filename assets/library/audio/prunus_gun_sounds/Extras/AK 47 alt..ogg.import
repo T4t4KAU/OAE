@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://iosy1xq66exr"
+path="res://.godot/imported/AK 47 alt..ogg-2522db31cbf0d014238d13c6f553e15b.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/Extras/AK 47 alt..ogg"
+dest_files=["res://.godot/imported/AK 47 alt..ogg-2522db31cbf0d014238d13c6f553e15b.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

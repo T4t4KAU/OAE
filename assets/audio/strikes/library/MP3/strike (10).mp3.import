@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bhnyfsyiyuflb"
+path="res://.godot/imported/strike (10).mp3-d55a9b1f89d147071a22b2bcbaf5a324.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/strikes/library/MP3/strike (10).mp3"
+dest_files=["res://.godot/imported/strike (10).mp3-d55a9b1f89d147071a22b2bcbaf5a324.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

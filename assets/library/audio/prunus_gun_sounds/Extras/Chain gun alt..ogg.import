@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bkvda7vxw45yg"
+path="res://.godot/imported/Chain gun alt..ogg-804429fb86487d75f9af6f0aff80f5b3.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/Extras/Chain gun alt..ogg"
+dest_files=["res://.godot/imported/Chain gun alt..ogg-804429fb86487d75f9af6f0aff80f5b3.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

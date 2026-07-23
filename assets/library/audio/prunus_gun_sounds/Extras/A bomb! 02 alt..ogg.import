@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dwenvmnd7370g"
+path="res://.godot/imported/A bomb! 02 alt..ogg-a21fb80a5f773f919654695518da9afe.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/Extras/A bomb! 02 alt..ogg"
+dest_files=["res://.godot/imported/A bomb! 02 alt..ogg-a21fb80a5f773f919654695518da9afe.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

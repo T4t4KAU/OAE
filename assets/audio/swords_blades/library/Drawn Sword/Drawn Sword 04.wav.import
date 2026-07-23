@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bk0n0rg6rtpa7"
+path="res://.godot/imported/Drawn Sword 04.wav-e4720bd122ab2eb6e8122f9786c7df58.sample"
+
+[deps]
+
+source_file="res://assets/audio/swords_blades/library/Drawn Sword/Drawn Sword 04.wav"
+dest_files=["res://.godot/imported/Drawn Sword 04.wav-e4720bd122ab2eb6e8122f9786c7df58.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

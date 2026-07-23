@@ -1,0 +1,332 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/challenge/challenge_match.gd" id="1_match"]
+[ext_resource type="Script" path="res://game/challenge/challenge_map.gd" id="2_map"]
+[ext_resource type="Texture2D" path="res://assets/craftpix/cyberpunk_gui/frames/frame_map.png" id="3_frame"]
+[ext_resource type="Script" path="res://game/ui/pause_controller.gd" id="4_pause"]
+[ext_resource type="Script" path="res://game/challenge/challenge_field_shop.gd" id="5_field_shop"]
+[ext_resource type="Script" path="res://game/projectiles/projectile_pool.gd" id="6_projectile_pool"]
+[ext_resource type="Script" path="res://game/combatants/combat_effect_pool.gd" id="7_effect_pool"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_panel"]
+atlas = ExtResource("3_frame")
+region = Rect2(0, 0, 96, 96)
+
+[node name="ChallengeMatch" type="Node2D"]
+script = ExtResource("1_match")
+
+[node name="ChallengeMap" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("2_map")
+
+[node name="Combatants" type="Node2D" parent="."]
+
+[node name="Projectiles" type="Node2D" parent="."]
+script = ExtResource("6_projectile_pool")
+
+[node name="CombatEffects" type="Node2D" parent="."]
+script = ExtResource("7_effect_pool")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopShade" type="ColorRect" parent="HUD"]
+offset_right = 1280.0
+offset_bottom = 126.0
+color = Color(0.015, 0.028, 0.06, 0.88)
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 28.0
+offset_top = 18.0
+offset_right = 470.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.52, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "挑战模式 / CHALLENGE"
+
+[node name="WaveLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 500.0
+offset_top = 20.0
+offset_right = 780.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(1, 0.78, 0.36, 1)
+theme_override_font_sizes/font_size = 22
+text = "第 0 / 3 波"
+horizontal_alignment = 1
+
+[node name="EnemyLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 1000.0
+offset_top = 22.0
+offset_right = 1250.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.9, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "剩余敌人：0"
+horizontal_alignment = 2
+
+[node name="CreditsLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 975.0
+offset_top = 54.0
+offset_right = 1250.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_font_sizes/font_size = 14
+text = "信用点 1200 · 本局赏金 +0"
+horizontal_alignment = 2
+
+[node name="PlayerPanel" type="NinePatchRect" parent="HUD"]
+offset_left = 24.0
+offset_top = 62.0
+offset_right = 438.0
+offset_bottom = 154.0
+texture = SubResource("AtlasTexture_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+texture_filter = 1
+
+[node name="PlayerName" type="Label" parent="HUD/PlayerPanel"]
+offset_left = 18.0
+offset_top = 12.0
+offset_right = 130.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(0.46, 0.95, 0.84, 1)
+theme_override_font_sizes/font_size = 14
+text = "强化生命"
+
+[node name="HealthBack" type="ColorRect" parent="HUD/PlayerPanel"]
+offset_left = 146.0
+offset_top = 15.0
+offset_right = 386.0
+offset_bottom = 35.0
+color = Color(0.08, 0.035, 0.07, 0.95)
+
+[node name="HealthFill" type="ColorRect" parent="HUD/PlayerPanel/HealthBack"]
+unique_name_in_owner = true
+offset_right = 240.0
+offset_bottom = 20.0
+color = Color(0.98, 0.24, 0.45, 1)
+
+[node name="HealthText" type="Label" parent="HUD/PlayerPanel"]
+unique_name_in_owner = true
+offset_left = 146.0
+offset_top = 13.0
+offset_right = 386.0
+offset_bottom = 37.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 13
+text = "500 / 500"
+horizontal_alignment = 1
+
+[node name="AmmoLabel" type="Label" parent="HUD/PlayerPanel"]
+unique_name_in_owner = true
+offset_left = 18.0
+offset_top = 54.0
+offset_right = 386.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.48, 0.89, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "主武器 · ∞"
+
+[node name="Help" type="Label" parent="HUD"]
+offset_left = 468.0
+offset_top = 72.0
+offset_right = 1040.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.68, 0.76, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+text = "清除三波敌人，击败最终 BOSS"
+horizontal_alignment = 1
+
+[node name="EventLabel" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 360.0
+offset_top = 145.0
+offset_right = 920.0
+offset_bottom = 182.0
+theme_override_colors/font_color = Color(1, 0.82, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="BossPanel" type="ColorRect" parent="HUD"]
+unique_name_in_owner = true
+visible = false
+offset_left = 370.0
+offset_top = 185.0
+offset_right = 910.0
+offset_bottom = 244.0
+color = Color(0.12, 0.018, 0.08, 0.94)
+
+[node name="BossName" type="Label" parent="HUD/BossPanel"]
+offset_left = 16.0
+offset_top = 7.0
+offset_right = 524.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(1, 0.42, 0.65, 1)
+theme_override_font_sizes/font_size = 15
+text = "虚空执政官"
+horizontal_alignment = 1
+
+[node name="HealthBack" type="ColorRect" parent="HUD/BossPanel"]
+offset_left = 40.0
+offset_top = 35.0
+offset_right = 500.0
+offset_bottom = 51.0
+color = Color(0.04, 0.01, 0.035, 1)
+
+[node name="BossHealthFill" type="ColorRect" parent="HUD/BossPanel/HealthBack"]
+unique_name_in_owner = true
+offset_right = 460.0
+offset_bottom = 16.0
+color = Color(0.92, 0.08, 0.36, 1)
+
+[node name="BossHealthText" type="Label" parent="HUD/BossPanel"]
+unique_name_in_owner = true
+offset_left = 40.0
+offset_top = 31.0
+offset_right = 500.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "600 / 600"
+horizontal_alignment = 1
+
+[node name="ResultPanel" type="ColorRect" parent="HUD"]
+unique_name_in_owner = true
+visible = false
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.01, 0.02, 0.045, 0.82)
+
+[node name="Card" type="NinePatchRect" parent="HUD/ResultPanel"]
+offset_left = 410.0
+offset_top = 235.0
+offset_right = 870.0
+offset_bottom = 485.0
+texture = SubResource("AtlasTexture_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="ResultTitle" type="Label" parent="HUD/ResultPanel/Card"]
+unique_name_in_owner = true
+offset_left = 30.0
+offset_top = 64.0
+offset_right = 430.0
+offset_bottom = 112.0
+theme_override_colors/font_color = Color(0.5, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "挑战胜利"
+horizontal_alignment = 1
+
+[node name="ResultHint" type="Label" parent="HUD/ResultPanel/Card"]
+unique_name_in_owner = true
+offset_left = 30.0
+offset_top = 140.0
+offset_right = 430.0
+offset_bottom = 180.0
+theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
+theme_override_font_sizes/font_size = 18
+text = "按 Enter 重新挑战"
+horizontal_alignment = 1
+
+[node name="FieldShop" type="CanvasLayer" parent="."]
+layer = 19
+process_mode = 3
+script = ExtResource("5_field_shop")
+
+[node name="PauseUI" type="CanvasLayer" parent="."]
+layer = 20
+process_mode = 3
+script = ExtResource("4_pause")
+
+[node name="Overlay" type="Control" parent="PauseUI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="PauseUI/Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.025, 0.055, 0.78)
+
+[node name="Card" type="NinePatchRect" parent="PauseUI/Overlay"]
+offset_left = 430.0
+offset_top = 170.0
+offset_right = 850.0
+offset_bottom = 550.0
+texture = SubResource("AtlasTexture_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="Heading" type="Label" parent="PauseUI/Overlay/Card"]
+offset_left = 28.0
+offset_top = 42.0
+offset_right = 392.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(0.48, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "游戏已暂停"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="PauseUI/Overlay/Card"]
+offset_left = 28.0
+offset_top = 96.0
+offset_right = 392.0
+offset_bottom = 126.0
+theme_override_colors/font_color = Color(0.88, 0.93, 0.98, 1)
+theme_override_font_sizes/font_size = 18
+text = "按 ESC 继续战斗"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseUI/Overlay/Card"]
+offset_left = 54.0
+offset_top = 145.0
+offset_right = 366.0
+offset_bottom = 195.0
+focus_neighbor_bottom = NodePath("../MenuButton")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 19
+text = "继续游戏"
+
+[node name="MenuButton" type="Button" parent="PauseUI/Overlay/Card"]
+offset_left = 54.0
+offset_top = 210.0
+offset_right = 366.0
+offset_bottom = 260.0
+focus_neighbor_top = NodePath("../ResumeButton")
+focus_neighbor_bottom = NodePath("../ExitButton")
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 19
+text = "返回主菜单"
+
+[node name="ExitButton" type="Button" parent="PauseUI/Overlay/Card"]
+offset_left = 54.0
+offset_top = 275.0
+offset_right = 366.0
+offset_bottom = 325.0
+focus_neighbor_top = NodePath("../MenuButton")
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.8, 1)
+theme_override_font_sizes/font_size = 19
+text = "退出游戏"

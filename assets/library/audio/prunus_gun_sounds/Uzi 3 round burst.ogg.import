@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b2hxxe4iep6m8"
+path="res://.godot/imported/Uzi 3 round burst.ogg-e060cf9c3648832992f1846ded8ceca6.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/Uzi 3 round burst.ogg"
+dest_files=["res://.godot/imported/Uzi 3 round burst.ogg-e060cf9c3648832992f1846ded8ceca6.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

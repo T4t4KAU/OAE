@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bxdscpqiv4ibr"
+path="res://.godot/imported/Uzi 15 rounds auto.ogg-8b69054b537a027b89491e13229e73a4.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/Uzi 15 rounds auto.ogg"
+dest_files=["res://.godot/imported/Uzi 15 rounds auto.ogg-8b69054b537a027b89491e13229e73a4.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

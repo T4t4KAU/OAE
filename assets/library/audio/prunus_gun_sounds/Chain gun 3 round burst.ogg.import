@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://d02ifal46y3uu"
+path="res://.godot/imported/Chain gun 3 round burst.ogg-b398085b24d3d6fe18edf36054c43dbe.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/Chain gun 3 round burst.ogg"
+dest_files=["res://.godot/imported/Chain gun 3 round burst.ogg-b398085b24d3d6fe18edf36054c43dbe.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

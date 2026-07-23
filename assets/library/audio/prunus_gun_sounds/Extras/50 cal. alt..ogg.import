@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ba6tu6almlhl7"
+path="res://.godot/imported/50 cal. alt..ogg-d483a6edbc5231c1bbe5144a738f862f.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/Extras/50 cal. alt..ogg"
+dest_files=["res://.godot/imported/50 cal. alt..ogg-d483a6edbc5231c1bbe5144a738f862f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

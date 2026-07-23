@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://buvxlmtwdbhu5"
+path="res://.godot/imported/50 cal 15 rounds auto.ogg-3eb8577c2af25bcb72406354356bd851.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/50 cal 15 rounds auto.ogg"
+dest_files=["res://.godot/imported/50 cal 15 rounds auto.ogg-3eb8577c2af25bcb72406354356bd851.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

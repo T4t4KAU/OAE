@@ -1,0 +1,727 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://game/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/craftpix/industrial_zone/background/industrial_background.png" id="2_background"]
+[ext_resource type="Texture2D" path="res://assets/craftpix/cyberpunk_gui/frames/frame_map.png" id="3_frame"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_menu_card"]
+atlas = ExtResource("3_frame")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_arena_normal"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.035, 0.16, 0.25, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.82, 0.95, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_arena_hover"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.06, 0.34, 0.45, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.48, 0.94, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0.1, 0.75, 0.95, 0.35)
+shadow_size = 9
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_arena_pressed"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.09, 0.45, 0.53, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.75, 1, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_exit_normal"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+bg_color = Color(0.035, 0.055, 0.1, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.45, 0.62, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_exit_hover"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+bg_color = Color(0.15, 0.07, 0.14, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.4, 0.57, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 6
+texture_filter = 1
+mouse_filter = 2
+
+[node name="BackgroundTint" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.018, 0.035, 0.075, 0.7)
+mouse_filter = 2
+
+[node name="TopLine" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 5.0
+grow_horizontal = 2
+color = Color(0.25, 0.85, 1, 0.85)
+mouse_filter = 2
+
+[node name="BottomLine" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -5.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.8, 0.16, 0.42, 0.9)
+mouse_filter = 2
+
+[node name="Card" type="NinePatchRect" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -315.0
+offset_top = -350.0
+offset_right = 315.0
+offset_bottom = 350.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_menu_card")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+texture_filter = 1
+
+[node name="Content" type="VBoxContainer" parent="Card"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 66.0
+offset_top = 42.0
+offset_right = -66.0
+offset_bottom = -34.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="Eyebrow" type="Label" parent="Card/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.93, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "OAE // DEATH ARENA"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 42
+text = "秩序与进化"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Card/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.74, 0.86, 1)
+theme_override_font_sizes/font_size = 17
+text = "ORDER AND EVOLUTION"
+horizontal_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="Card/Content"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+
+[node name="ModeLabel" type="Label" parent="Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.38, 1)
+theme_override_font_sizes/font_size = 18
+text = "模式选择"
+horizontal_alignment = 1
+
+[node name="ArenaButton" type="Button" parent="Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+focus_neighbor_bottom = NodePath("../ChallengeButton")
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.9, 0.98, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBox_arena_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_hover")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "竞技模式"
+
+[node name="ModeDescription" type="Label" parent="Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.8, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "四人死亡竞技 · 10 分获胜 · 三槽武器"
+horizontal_alignment = 1
+
+[node name="ChallengeButton" type="Button" parent="Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ArenaButton")
+focus_neighbor_bottom = NodePath("../ShopButton")
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.96, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_exit_hover")
+theme_override_styles/pressed = SubResource("StyleBox_exit_hover")
+theme_override_styles/focus = SubResource("StyleBox_exit_hover")
+text = "挑战模式"
+
+[node name="ChallengeDescription" type="Label" parent="Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.66, 0.78, 1)
+theme_override_font_sizes/font_size = 14
+text = "500生命与无限弹药 · 十七区敌军 · 第十八轮 BOSS"
+horizontal_alignment = 1
+
+[node name="ShopButton" type="Button" parent="Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ChallengeButton")
+focus_neighbor_bottom = NodePath("../SettingsButton")
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.58, 0.94, 1, 1)
+theme_override_colors/font_hover_color = Color(0.86, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_arena_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_hover")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "武器商店"
+
+[node name="SettingsButton" type="Button" parent="Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ShopButton")
+focus_neighbor_bottom = NodePath("../ExitButton")
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.72, 0.8, 0.9, 1)
+theme_override_colors/font_hover_color = Color(0.78, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_normal")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_normal")
+text = "设置"
+
+[node name="ExitButton" type="Button" parent="Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+focus_neighbor_top = NodePath("../SettingsButton")
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.72, 0.8, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 0.7, 0.79, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_exit_hover")
+theme_override_styles/pressed = SubResource("StyleBox_exit_hover")
+theme_override_styles/focus = SubResource("StyleBox_exit_hover")
+text = "退出游戏"
+
+[node name="StatusLabel" type="Label" parent="Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.93, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "点击按钮或按 Enter 进入"
+horizontal_alignment = 1
+
+[node name="BuildLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -310.0
+offset_top = 28.0
+offset_right = -30.0
+offset_bottom = 58.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.55, 0.66, 0.8, 0.9)
+theme_override_font_sizes/font_size = 14
+text = "NON-COMMERCIAL PROTOTYPE // A4.0"
+horizontal_alignment = 2
+
+[node name="SettingsOverlay" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="SettingsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.012, 0.02, 0.045, 0.84)
+mouse_filter = 1
+
+[node name="Card" type="NinePatchRect" parent="SettingsOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -270.0
+offset_top = -205.0
+offset_right = 270.0
+offset_bottom = 205.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_menu_card")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+texture_filter = 1
+
+[node name="Content" type="VBoxContainer" parent="SettingsOverlay/Card"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 58.0
+offset_top = 56.0
+offset_right = -58.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="SettingsTitle" type="Label" parent="SettingsOverlay/Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "设置"
+horizontal_alignment = 1
+
+[node name="LanguageLabel" type="Label" parent="SettingsOverlay/Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.86, 0.94, 1)
+theme_override_font_sizes/font_size = 17
+text = "界面语言"
+horizontal_alignment = 1
+
+[node name="LanguageButtons" type="HBoxContainer" parent="SettingsOverlay/Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ChineseButton" type="Button" parent="SettingsOverlay/Card/Content/LanguageButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 58)
+layout_mode = 2
+toggle_mode = true
+focus_neighbor_right = NodePath("../EnglishButton")
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_normal")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "简体中文"
+
+[node name="EnglishButton" type="Button" parent="SettingsOverlay/Card/Content/LanguageButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 58)
+layout_mode = 2
+toggle_mode = true
+focus_neighbor_left = NodePath("../ChineseButton")
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_normal")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "English"
+
+[node name="SettingsStatus" type="Label" parent="SettingsOverlay/Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.93, 1, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="SettingsBackButton" type="Button" parent="SettingsOverlay/Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.78, 0.86, 0.95, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_normal")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "返回"
+
+[node name="ShopOverlay" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="ShopOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.008, 0.016, 0.04, 0.94)
+mouse_filter = 1
+
+[node name="Card" type="NinePatchRect" parent="ShopOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -585.0
+offset_top = -355.0
+offset_right = 585.0
+offset_bottom = 355.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("AtlasTexture_menu_card")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+texture_filter = 1
+
+[node name="Content" type="VBoxContainer" parent="ShopOverlay/Card"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 26.0
+offset_right = -48.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="ShopOverlay/Card/Content"]
+layout_mode = 2
+
+[node name="ShopTitle" type="Label" parent="ShopOverlay/Card/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "武器商店 / 升级工坊"
+
+[node name="Spacer" type="Control" parent="ShopOverlay/Card/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ShopBalance" type="Label" parent="ShopOverlay/Card/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_font_sizes/font_size = 22
+text = "信用点  1200"
+vertical_alignment = 1
+
+[node name="Filters" type="HBoxContainer" parent="ShopOverlay/Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ShopAllButton" type="Button" parent="ShopOverlay/Card/Content/Filters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 38)
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_normal")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "全部"
+
+[node name="ShopMeleeButton" type="Button" parent="ShopOverlay/Card/Content/Filters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 38)
+layout_mode = 2
+toggle_mode = true
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_normal")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "近战武器"
+
+[node name="ShopGunButton" type="Button" parent="ShopOverlay/Card/Content/Filters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 38)
+layout_mode = 2
+toggle_mode = true
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_normal")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "枪械"
+
+[node name="Separator" type="HSeparator" parent="ShopOverlay/Card/Content"]
+layout_mode = 2
+
+[node name="Body" type="HBoxContainer" parent="ShopOverlay/Card/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="WeaponScroll" type="ScrollContainer" parent="ShopOverlay/Card/Content/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="WeaponGrid" type="GridContainer" parent="ShopOverlay/Card/Content/Body/WeaponScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="DetailPanel" type="PanelContainer" parent="ShopOverlay/Card/Content/Body"]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_arena_normal")
+
+[node name="Detail" type="VBoxContainer" parent="ShopOverlay/Card/Content/Body/DetailPanel"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="DetailIcon" type="TextureRect" parent="ShopOverlay/Card/Content/Body/DetailPanel/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+texture_filter = 1
+expand_mode = 3
+stretch_mode = 5
+
+[node name="DetailName" type="Label" parent="ShopOverlay/Card/Content/Body/DetailPanel/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 23
+text = "霓虹短刃"
+horizontal_alignment = 1
+
+[node name="DetailRarity" type="Label" parent="ShopOverlay/Card/Content/Body/DetailPanel/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "标准"
+horizontal_alignment = 1
+
+[node name="DetailDescription" type="Label" parent="ShopOverlay/Card/Content/Body/DetailPanel/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 14
+text = "选择左侧武器查看详情"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="DetailLevel" type="Label" parent="ShopOverlay/Card/Content/Body/DetailPanel/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "等级  1 / 5"
+horizontal_alignment = 1
+
+[node name="DetailPower" type="Label" parent="ShopOverlay/Card/Content/Body/DetailPanel/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.76, 0.38, 1)
+theme_override_font_sizes/font_size = 19
+text = "战力  20"
+horizontal_alignment = 1
+
+[node name="DetailPrice" type="Label" parent="ShopOverlay/Card/Content/Body/DetailPanel/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ShopActionButton" type="Button" parent="ShopOverlay/Card/Content/Body/DetailPanel/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBox_arena_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_hover")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "升级武器"
+
+[node name="ShopStatus" type="Label" parent="ShopOverlay/Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.4, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="ShopBackButton" type="Button" parent="ShopOverlay/Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBox_exit_normal")
+theme_override_styles/hover = SubResource("StyleBox_arena_normal")
+theme_override_styles/pressed = SubResource("StyleBox_arena_pressed")
+theme_override_styles/focus = SubResource("StyleBox_arena_hover")
+text = "返回主菜单"
+
+[node name="Transition" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.025, 0.055, 0)
+mouse_filter = 0
+
+[connection signal="pressed" from="Card/Content/ArenaButton" to="." method="_on_arena_button_pressed"]
+[connection signal="pressed" from="Card/Content/ChallengeButton" to="." method="_on_challenge_button_pressed"]
+[connection signal="pressed" from="Card/Content/ShopButton" to="." method="_on_shop_button_pressed"]
+[connection signal="pressed" from="Card/Content/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="Card/Content/ExitButton" to="." method="_on_exit_button_pressed"]
+[connection signal="pressed" from="SettingsOverlay/Card/Content/LanguageButtons/ChineseButton" to="." method="_on_chinese_button_pressed"]
+[connection signal="pressed" from="SettingsOverlay/Card/Content/LanguageButtons/EnglishButton" to="." method="_on_english_button_pressed"]
+[connection signal="pressed" from="SettingsOverlay/Card/Content/SettingsBackButton" to="." method="_on_settings_back_button_pressed"]
+[connection signal="pressed" from="ShopOverlay/Card/Content/Body/DetailPanel/Detail/ShopActionButton" to="." method="_on_shop_action_button_pressed"]
+[connection signal="pressed" from="ShopOverlay/Card/Content/ShopBackButton" to="." method="_on_shop_back_button_pressed"]
+[connection signal="pressed" from="ShopOverlay/Card/Content/Filters/ShopAllButton" to="." method="_on_shop_all_button_pressed"]
+[connection signal="pressed" from="ShopOverlay/Card/Content/Filters/ShopMeleeButton" to="." method="_on_shop_melee_button_pressed"]
+[connection signal="pressed" from="ShopOverlay/Card/Content/Filters/ShopGunButton" to="." method="_on_shop_gun_button_pressed"]

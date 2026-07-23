@@ -1,0 +1,102 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://game/combatants/combatant.gd" id="1_combatant"]
+[ext_resource type="Script" path="res://game/combatants/movement_component.gd" id="2_movement"]
+[ext_resource type="Script" path="res://game/combatants/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://game/core/hitboxes/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://game/weapons/melee/melee_weapon.gd" id="5_melee"]
+[ext_resource type="Resource" path="res://game/data/weapons/training_sword.tres" id="6_sword_data"]
+[ext_resource type="Script" path="res://game/weapons/guns/gun_weapon.gd" id="7_gun"]
+[ext_resource type="Resource" path="res://game/data/weapons/training_pistol.tres" id="8_pistol_data"]
+[ext_resource type="Resource" path="res://game/data/weapons/primary_rifle.tres" id="8_primary_data"]
+[ext_resource type="Script" path="res://game/combatants/combatant_visual.gd" id="9_visual"]
+[ext_resource type="Script" path="res://game/weapons/guns/gun_appearance.gd" id="10_gun_appearance"]
+[ext_resource type="Script" path="res://game/combatants/combat_feedback.gd" id="11_feedback"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape_combatant"]
+radius = 13.0
+height = 58.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_melee"]
+size = Vector2(68, 52)
+
+[node name="Combatant" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+floor_snap_length = 8.0
+floor_stop_on_slope = true
+script = ExtResource("1_combatant")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 9)
+shape = SubResource("CapsuleShape_combatant")
+
+[node name="MovementComponent" type="Node" parent="."]
+script = ExtResource("2_movement")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+
+[node name="CombatFeedback" type="Node" parent="."]
+script = ExtResource("11_feedback")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, 9)
+shape = SubResource("CapsuleShape_combatant")
+
+[node name="Visual" type="Sprite2D" parent="."]
+position = Vector2(0, 8)
+scale = Vector2(1.25, 1.25)
+script = ExtResource("9_visual")
+
+[node name="WeaponOverlay" type="Sprite2D" parent="Visual"]
+
+[node name="MeleeWeapon" type="Node2D" parent="."]
+z_index = 1
+script = ExtResource("5_melee")
+data = ExtResource("6_sword_data")
+draw_procedural_blade = false
+
+[node name="Hitbox" type="Area2D" parent="MeleeWeapon"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeWeapon/Hitbox"]
+shape = SubResource("RectangleShape_melee")
+
+[node name="GunWeapon" type="Node2D" parent="."]
+z_index = 1
+visible = false
+script = ExtResource("7_gun")
+data = ExtResource("8_pistol_data")
+
+[node name="Appearance" type="Node2D" parent="GunWeapon"]
+position = Vector2(0, 8)
+script = ExtResource("10_gun_appearance")
+
+[node name="Hand" type="Sprite2D" parent="GunWeapon/Appearance"]
+
+[node name="Gun" type="Sprite2D" parent="GunWeapon/Appearance"]
+
+[node name="PrimaryGun" type="Node2D" parent="."]
+z_index = 1
+visible = false
+script = ExtResource("7_gun")
+data = ExtResource("8_primary_data")
+
+[node name="Appearance" type="Node2D" parent="PrimaryGun"]
+position = Vector2(0, 8)
+script = ExtResource("10_gun_appearance")
+profile = "primary"
+
+[node name="Hand" type="Sprite2D" parent="PrimaryGun/Appearance"]
+
+[node name="Gun" type="Sprite2D" parent="PrimaryGun/Appearance"]

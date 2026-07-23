@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ohoumxps1jde"
+path="res://.godot/imported/Big gun alt..ogg-60ce1095673ac818909068bcdb46196b.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/Extras/Big gun alt..ogg"
+dest_files=["res://.godot/imported/Big gun alt..ogg-60ce1095673ac818909068bcdb46196b.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

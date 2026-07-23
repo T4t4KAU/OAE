@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://btru40p56b25a"
+path="res://.godot/imported/Sword Impact 04.wav-d4f7dd93fe6d60d066fb35bbf5d41d4e.sample"
+
+[deps]
+
+source_file="res://assets/audio/swords_blades/library/Sword Impact/Sword Impact 04.wav"
+dest_files=["res://.godot/imported/Sword Impact 04.wav-d4f7dd93fe6d60d066fb35bbf5d41d4e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

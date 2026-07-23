@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bd0e5yuispyc1"
+path="res://.godot/imported/strike (11).wav-c7a4816afd73008b65553da97b6a1ed8.sample"
+
+[deps]
+
+source_file="res://assets/audio/strikes/library/WAV/strike (11).wav"
+dest_files=["res://.godot/imported/strike (11).wav-c7a4816afd73008b65553da97b6a1ed8.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

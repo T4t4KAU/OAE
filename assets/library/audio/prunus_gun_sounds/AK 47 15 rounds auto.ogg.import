@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cccih3vqf1m6b"
+path="res://.godot/imported/AK 47 15 rounds auto.ogg-9e3e910e1bf2c09b1deb1a46ad69ec23.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/AK 47 15 rounds auto.ogg"
+dest_files=["res://.godot/imported/AK 47 15 rounds auto.ogg-9e3e910e1bf2c09b1deb1a46ad69ec23.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

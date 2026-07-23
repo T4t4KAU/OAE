@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://d1hct4d3illad"
+path="res://.godot/imported/Sword Hit  22.wav-b06beedbda7986b805f202eee90159a9.sample"
+
+[deps]
+
+source_file="res://assets/audio/swords_blades/library/Sword Hit/Sword Hit  22.wav"
+dest_files=["res://.godot/imported/Sword Hit  22.wav-b06beedbda7986b805f202eee90159a9.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

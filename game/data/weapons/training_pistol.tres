@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="GunData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/weapons/guns/gun_data.gd" id="1_gun_data"]
+[ext_resource type="PackedScene" path="res://game/projectiles/bullet.tscn" id="2_bullet"]
+[ext_resource type="Texture2D" path="res://assets/craftpix/cyberpunk_guns/secondary/bullet.png" id="3_bullet_texture"]
+[ext_resource type="AudioStream" path="res://assets/audio/guns/pistol.ogg" id="4_fire_sound"]
+
+[resource]
+script = ExtResource("1_gun_data")
+id = &"training_pistol"
+display_name = "副武器"
+category = &"gun"
+base_damage = 16.0
+magazine_size = 12
+fire_interval = 0.18
+reload_duration = 1.2
+projectile_speed = 920.0
+projectile_lifetime = 2.0
+hip_spread_degrees = 3.0
+aimed_spread_degrees = 0.8
+recoil_degrees = 2.0
+recoil_impulse = 75.0
+projectile_scene = ExtResource("2_bullet")
+projectile_texture = ExtResource("3_bullet_texture")
+projectile_visual_scale = 1.5
+fire_sound = ExtResource("4_fire_sound")
+fire_volume_db = -9.0

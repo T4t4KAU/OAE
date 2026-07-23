@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ch6o66gqjfqtq"
+path="res://.godot/imported/Tommy gun.ogg-c06793c66c74ec12312312a9ccf36e66.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/Tommy gun.ogg"
+dest_files=["res://.godot/imported/Tommy gun.ogg-c06793c66c74ec12312312a9ccf36e66.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

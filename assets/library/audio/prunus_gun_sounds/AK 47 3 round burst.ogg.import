@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dx4gknjrgcbs6"
+path="res://.godot/imported/AK 47 3 round burst.ogg-3b549c13d2362617ee81a597efa83720.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/library/audio/prunus_gun_sounds/AK 47 3 round burst.ogg"
+dest_files=["res://.godot/imported/AK 47 3 round burst.ogg-3b549c13d2362617ee81a597efa83720.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
